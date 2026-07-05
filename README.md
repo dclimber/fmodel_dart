@@ -23,7 +23,7 @@ The library is non-intrusive. You can use only the `domain` primitives and model
 the orchestration yourself, or use the `application` layer when its repository
 contracts match your needs.
 
-![event-modeling](assets/event-modeling.png)
+![event-modeling](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/event-modeling.png)
 
 ## Table of Contents
 
@@ -125,7 +125,7 @@ three generic parameters:
 - `decide: (C, S) -> Stream<E>`
 - `evolve: (S, E) -> S`
 
-![event sourced vs state stored](assets/es-ss-system.png)
+![event sourced vs state stored](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/es-ss-system.png)
 
 There is more to it. You can switch from one system type to another, or have
 both flavors included within your system landscape.
@@ -177,7 +177,7 @@ final class Decider<C, S, E> implements DeciderContract<C, S, E> {
 `Decider` is the most important datatype, but it is not the only one. There are
 others:
 
-![onion architecture image](assets/onion.png)
+![onion architecture image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/onion.png)
 
 ## Decider
 
@@ -322,7 +322,7 @@ restaurantOrderDecider() {
 
 </details>
 
-![decider image](assets/decider.png)
+![decider image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/decider.png)
 
 ### Decider extensions and functions
 
@@ -360,7 +360,7 @@ the aggregate fetches the current event stream via `EventRepository.fetchEvents`
 delegates the command to the decider, and stores the new events via
 `EventRepository.save`.
 
-![event sourced aggregate](assets/es-aggregate.png)
+![event sourced aggregate](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/es-aggregate.png)
 
 `EventSourcingAggregate` extends `DeciderContract` and `EventRepository`,
 clearly communicating that it is composed out of these two behaviors.
@@ -422,7 +422,7 @@ produce new state. It belongs to the Application layer. To handle a command,
 the aggregate fetches current state via `StateRepository.fetchState`, delegates
 the command to the decider, and stores the new state via `StateRepository.save`.
 
-![state stored aggregate](assets/ss-aggregate.png)
+![state stored aggregate](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/ss-aggregate.png)
 
 `StateStoredAggregate` extends `StateComputation` and `StateRepository`, clearly
 communicating that it is composed out of these two behaviors.
@@ -477,7 +477,7 @@ RestaurantOrderStateStoredAggregate restaurantOrderStateStoredAggregate({
 The logic is orchestrated on the application layer. The components and functions
 are composed in different ways to support a variety of requirements.
 
-![aggregates-application-layer](assets/aggregates.png)
+![aggregates-application-layer](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/aggregates.png)
 
 ## View
 
@@ -550,7 +550,7 @@ View<RestaurantOrderViewState?, RestaurantOrderEvent> restaurantOrderView() {
 
 </details>
 
-![view image](assets/view.png)
+![view image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/view.png)
 
 ### View extensions and functions
 
@@ -627,7 +627,7 @@ RestaurantOrderMaterializedView restaurantOrderMaterializedView({
 The logic is orchestrated on the application layer. The components and functions
 are composed in different ways to support a variety of requirements.
 
-![materialized-views-application-layer](assets/mviews.png)
+![materialized-views-application-layer](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/mviews.png)
 
 ### Ephemeral View
 
@@ -697,7 +697,7 @@ Saga<RestaurantOrderEvent, RestaurantOrderCommand> restaurantOrderSaga() {
 
 </details>
 
-![saga image](assets/saga.png)
+![saga image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/saga.png)
 
 ### Saga extensions and functions
 
@@ -936,9 +936,9 @@ import 'package:fmodel/application.dart';
 
 ## Examples
 
-![decider demo implementation](assets/decider-impl.png)
+![decider demo implementation](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/decider-impl.png)
 
-![decider demo test](assets/decider-test.png)
+![decider demo test](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/decider-test.png)
 
 - Browse the Dart tests in [`test/domain`](test/domain) and
   [`test/application`](test/application).
