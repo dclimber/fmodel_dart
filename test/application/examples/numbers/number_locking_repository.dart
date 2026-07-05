@@ -11,8 +11,8 @@ final class NumberLockingEventRepository
           NumberCommand?,
           NumberEvent?,
           int,
-          NoMetaData,
-          NoMetaData
+          NoMetadata,
+          NoMetadata
         > {
   @override
   Stream<(NumberEvent?, int)> fetchEvents(NumberCommand? command) {

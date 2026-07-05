@@ -1,7 +1,13 @@
 name: fmodel
 description: Functional domain modeling primitives for Dart.
-version: 0.1.0-dev
-publish_to: none
+version: 0.1.0-dev.1
+homepage: https://dclimber.com
+repository: https://github.com/dclimber/fmodel_dart
+issue_tracker: https://github.com/dclimber/fmodel_dart/issues
+topics:
+  - domain-driven-design
+  - event-sourcing
+  - functional-programming
 
 environment:
   sdk: ^3.10.0

@@ -18,8 +18,8 @@ final class EvenNumberLockingRepository
           EvenNumberCommand?,
           EvenNumberEvent?,
           int,
-          NoMetaData,
-          NoMetaData
+          NoMetadata,
+          NoMetadata
         > {
   @override
   Stream<(EvenNumberEvent?, int)> fetchEvents(EvenNumberCommand? command) {

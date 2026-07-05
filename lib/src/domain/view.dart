@@ -1,41 +1,34 @@
 import './function_types.dart';
 
-/// View interface
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Ivan Dugalic (`@idugalic`).
+/// Contract for folding events into query-side state.
 abstract interface class ViewContract<S, E> {
+  /// State used before any events have been applied.
   S get initialState;
+
+  /// Applies an event to a state and returns the next state.
   Evolve<S, E> get evolve;
 }
 
-/// [View] represents an event-handling algorithm that translates events into
-/// denormalized/query-ready state.
+/// Projects events into denormalized or query-ready state.
 ///
-/// It is parameterized by:
-/// - `S`: state type
-/// - `E`: event type
-///
-/// The behavior is generic across these types.
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Ivan Dugalic (`@idugalic`).
+/// A view is the query-side counterpart to a decider: it has no command
+/// handling behavior and only evolves state from events.
 final class View<S, E> implements ViewContract<S, E> {
   /// Creates a [View].
   const View({required this.initialState, required this.evolve});
 
-  /// A pure function that applies an event to state.
+  /// Pure function that applies an event to a state.
   @override
   final Evolve<S, E> evolve;
 
-  /// Initial state.
+  /// State used before any events have been applied.
   @override
   final S initialState;
 }
 
 /// Mapping operations for [View].
 extension ViewMapLeftOnEventExt<S, E> on View<S, E> {
-  /// Left-map over event (`E`).
+  /// Adapts this view to accept another event type.
   ///
   /// Transforms a new event type `En` into this view's event type `E`.
   View<S, En> mapLeftOnEvent<En>(E Function(En event) funcL) {

@@ -12,8 +12,8 @@ void main() {
         ),
         actionPublisher: createActionPublisher(
           publish: (actions) => actions,
-          publishWithMetaData: (actions) => actions.map(
-            (actionAndMetaData) => (actionAndMetaData.$1, actionAndMetaData.$2),
+          publishWithMetadata: (actions) => actions.map(
+            (actionAndMetadata) => (actionAndMetadata.$1, actionAndMetadata.$2),
           ),
         ),
       );
@@ -26,7 +26,7 @@ void main() {
     });
 
     test(
-      'handleWithMetaData carries action-result metadata into publishing',
+      'handleWithMetadata carries action-result metadata into publishing',
       () async {
         final sagaManager = createSagaManager(
           saga: Saga<OddNumberEvent, EvenNumberCommand>(
@@ -37,28 +37,28 @@ void main() {
           actionPublisher:
               createActionPublisher<
                 EvenNumberCommand,
-                ActionResultMetaData,
-                ActionMetaData
+                ActionResultMetadata,
+                ActionMetadata
               >(
                 publish: (actions) => actions,
-                publishWithMetaData: (actions) => actions.map(
-                  (actionAndMetaData) => (
-                    actionAndMetaData.$1,
-                    ActionMetaData(actionAndMetaData.$2.correlationId),
+                publishWithMetadata: (actions) => actions.map(
+                  (actionAndMetadata) => (
+                    actionAndMetadata.$1,
+                    ActionMetadata(actionAndMetadata.$2.correlationId),
                   ),
                 ),
               ),
         );
 
         final publishedActions = await sagaManager
-            .handleWithMetaData(
+            .handleWithMetadata(
               OddNumberEvent(1),
-              const ActionResultMetaData('corr-1'),
+              const ActionResultMetadata('corr-1'),
             )
             .toList();
 
         expect(publishedActions, [
-          (AddEvenNumber(2), const ActionMetaData('corr-1')),
+          (AddEvenNumber(2), const ActionMetadata('corr-1')),
         ]);
       },
     );
@@ -101,27 +101,27 @@ final class MultiplyEvenNumber extends EvenNumberCommand {
   const MultiplyEvenNumber(super.value);
 }
 
-final class ActionResultMetaData {
-  const ActionResultMetaData(this.correlationId);
+final class ActionResultMetadata {
+  const ActionResultMetadata(this.correlationId);
 
   final String correlationId;
 
   @override
   bool operator ==(Object other) =>
-      other is ActionResultMetaData && other.correlationId == correlationId;
+      other is ActionResultMetadata && other.correlationId == correlationId;
 
   @override
   int get hashCode => correlationId.hashCode;
 }
 
-final class ActionMetaData {
-  const ActionMetaData(this.correlationId);
+final class ActionMetadata {
+  const ActionMetadata(this.correlationId);
 
   final String correlationId;
 
   @override
   bool operator ==(Object other) =>
-      other is ActionMetaData && other.correlationId == correlationId;
+      other is ActionMetadata && other.correlationId == correlationId;
 
   @override
   int get hashCode => correlationId.hashCode;

@@ -2,7 +2,7 @@ import 'package:fmodel/fmodel.dart';
 
 import '../../../../../domain/examples/numbers/api/api.dart';
 
-/// A very simple state store ;) It is initially empty.
+/// A simple state store that is initially empty.
 (EvenNumberState, int) _evenNumberStateStorage = (
   EvenNumberState(StateDescription("0"), NumberValue(0)),
   0,
@@ -17,8 +17,8 @@ final class EvenNumberLockingStateRepository
           EvenNumberCommand?,
           EvenNumberState,
           int,
-          NoMetaData,
-          NoMetaData
+          NoMetadata,
+          NoMetadata
         > {
   @override
   Future<(EvenNumberState?, int?)> fetchState(
@@ -32,7 +32,7 @@ final class EvenNumberLockingStateRepository
     EvenNumberState state,
     int? currentStateVersion,
   ) async {
-    // TODO: compare the versions and throw an exception if they don't match.
+    // TODO: Compare the versions and throw an exception if they don't match.
     if (currentStateVersion != null) {
       _evenNumberStateStorage = (state, currentStateVersion + 1);
     } else {

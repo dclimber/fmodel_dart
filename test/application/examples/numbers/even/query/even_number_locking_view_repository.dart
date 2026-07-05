@@ -1,15 +1,14 @@
-import 'package:fmodel/src/application/view_state_repository.dart';
-import 'package:fmodel/src/application/metadata.dart';
+import 'package:fmodel/application.dart';
 
 import '../../../../../domain/examples/numbers/api/api.dart';
 
-/// A very simple state store ;)  It is initially empty.
+/// A simple state store that is initially empty.
 (EvenNumberState, int) _evenNumberStateStorage = (
   EvenNumberState(StateDescription("0"), NumberValue(0)),
   0,
 );
 
-/// Even number repository implementation
+/// Even number repository implementation.
 final class EvenNumberLockingViewRepository
     with
         ViewStateLockingRepositoryDefaults<
@@ -22,7 +21,7 @@ final class EvenNumberLockingViewRepository
           EvenNumberEvent?,
           EvenNumberState,
           int,
-          NoMetaData
+          NoMetadata
         > {
   @override
   Future<(EvenNumberState?, int?)> fetchState(EvenNumberEvent? event) async =>
@@ -33,7 +32,7 @@ final class EvenNumberLockingViewRepository
     EvenNumberState? state,
     int? currentStateVersion,
   ) async {
-    // TODO: compare the versions and throw an exception if they dont match
+    // TODO: Compare the versions and throw an exception if they don't match.
     EvenNumberState newState;
     if (state != null) {
       newState = state;

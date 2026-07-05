@@ -1,4 +1,4 @@
-import 'package:fmodel/src/domain/decider.dart';
+import 'package:fmodel/domain.dart';
 import 'package:test/test.dart';
 import './examples/numbers/numbers.dart';
 import 'support/decider_test_dsl.dart';

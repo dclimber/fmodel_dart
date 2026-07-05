@@ -2,7 +2,7 @@ import 'package:fmodel/fmodel.dart';
 
 import '../../../domain/examples/numbers/api/api.dart';
 
-/// A very simple state store ;) It is initially non-empty.
+/// A simple state store that is initially non-empty.
 EvenNumberState? numberStateStorage1 = EvenNumberState(
   StateDescription("0"),
   NumberValue(0),
@@ -23,7 +23,7 @@ final class NumberViewRepository
         ViewStateRepository<
           NumberEvent?,
           (EvenNumberState?, OddNumberState?),
-          NoMetaData
+          NoMetadata
         > {
   @override
   Future<(EvenNumberState?, OddNumberState?)> fetchState(

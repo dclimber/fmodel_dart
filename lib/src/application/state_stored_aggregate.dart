@@ -4,7 +4,7 @@ import '../domain/decider.dart';
 import '../domain/function_types.dart';
 import '../domain/saga.dart';
 
-/// Formalizes the `State Computation` algorithm for state-stored systems.
+/// Computes new state from current state and a command.
 ///
 /// It uses a [Decider] to handle commands based on the current state and
 /// produce a new state.
@@ -12,9 +12,6 @@ import '../domain/saga.dart';
 /// - `C`: command type
 /// - `S`: state type
 /// - `E`: event type
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
 mixin StateComputation<C, S, E> implements DeciderContract<C, S, E> {
   /// Computes new state for [command] from the current [state].
   ///
@@ -30,7 +27,7 @@ mixin StateComputation<C, S, E> implements DeciderContract<C, S, E> {
   }
 }
 
-/// Formalizes the `Orchestrating State Computation` algorithm.
+/// Computes state and recursively handles saga-produced commands.
 ///
 /// It uses a [Decider] and a [Saga] to handle commands based on the current
 /// state and produce a new state. The saga reacts to newly emitted events and
@@ -39,9 +36,6 @@ mixin StateComputation<C, S, E> implements DeciderContract<C, S, E> {
 /// - `C`: command type
 /// - `S`: state type
 /// - `E`: event type
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
 mixin StateOrchestratingComputation<C, S, E>
     implements StateComputation<C, S, E>, SagaContract<E, C> {
   @override
@@ -64,7 +58,7 @@ mixin StateOrchestratingComputation<C, S, E>
   }
 }
 
-/// State-stored aggregate.
+/// Handles commands by loading, computing, and saving state.
 ///
 /// Uses or delegates to a [Decider] and a [StateRepository] to handle
 /// commands and produce a new state.
@@ -74,26 +68,24 @@ mixin StateOrchestratingComputation<C, S, E>
 /// 2. computes the new state via [computeNewState]
 /// 3. stores the new state via [save]
 ///
-/// [StateStoredAggregate] combines [StateComputation] and [StateRepository],
-/// clearly communicating that it is composed of these two behaviors.
+/// [StateStoredAggregate] combines [StateComputation] and [StateRepository].
 abstract interface class StateStoredAggregate<C, S, E, CM, SM>
     implements StateComputation<C, S, E>, StateRepository<C, S, CM, SM> {
   /// Handles [command] by fetching current state, computing new state,
   /// and saving it.
   Future<S> handle(C command);
 
-  /// Handles [command] with [metaData].
-  Future<(S, SM)> handleWithMetaData(C command, CM metaData);
+  /// Handles [command] with [metadata].
+  Future<(S, SM)> handleWithMetadata(C command, CM metadata);
 }
 
-/// Locking state-stored aggregate.
+/// Handles commands with optimistic locking over stored state.
 ///
 /// Uses or delegates to a [Decider] and a [StateLockingRepository] to handle
 /// commands and produce a new state with optimistic locking.
 ///
 /// [StateStoredLockingAggregate] combines [StateComputation] and
-/// [StateLockingRepository], clearly communicating that it is composed of
-/// these two behaviors.
+/// [StateLockingRepository].
 abstract interface class StateStoredLockingAggregate<C, S, E, V, CM, SM>
     implements
         StateComputation<C, S, E>,
@@ -101,18 +93,17 @@ abstract interface class StateStoredLockingAggregate<C, S, E, V, CM, SM>
   /// Handles [command] with optimistic locking.
   Future<(S, V)> handleOptimistically(C command);
 
-  /// Handles [command] with [metaData] and optimistic locking.
-  Future<(S, V, SM)> handleOptimisticallyWithMetaData(C command, CM metaData);
+  /// Handles [command] with [metadata] and optimistic locking.
+  Future<(S, V, SM)> handleOptimisticallyWithMetadata(C command, CM metadata);
 }
 
-/// Orchestrating state-stored aggregate.
+/// Handles commands and saga-produced follow-up commands over stored state.
 ///
 /// Uses or delegates to a [Decider], a [Saga], and a [StateRepository] to
 /// handle commands and produce a new state.
 ///
 /// [StateStoredOrchestratingAggregate] combines
-/// [StateOrchestratingComputation] and [StateRepository], clearly
-/// communicating that it is composed of these two behaviors.
+/// [StateOrchestratingComputation] and [StateRepository].
 abstract interface class StateStoredOrchestratingAggregate<C, S, E, CM, SM>
     implements
         StateOrchestratingComputation<C, S, E>,
@@ -121,11 +112,11 @@ abstract interface class StateStoredOrchestratingAggregate<C, S, E, CM, SM>
   /// and saving it.
   Future<S> handle(C command);
 
-  /// Handles [command] with [metaData].
-  Future<(S, SM)> handleWithMetaData(C command, CM metaData);
+  /// Handles [command] with [metadata].
+  Future<(S, SM)> handleWithMetadata(C command, CM metadata);
 }
 
-/// Orchestrating locking state-stored aggregate.
+/// Handles orchestrated commands with optimistic state locking.
 ///
 /// Uses or delegates to a [Decider], a [Saga], and a
 /// [StateLockingRepository] to handle commands and produce a new state with
@@ -144,8 +135,8 @@ abstract interface class StateStoredLockingOrchestratingAggregate<
   /// Handles [command] with optimistic locking.
   Future<(S, V)> handleOptimistically(C command);
 
-  /// Handles [command] with [metaData] and optimistic locking.
-  Future<(S, V, SM)> handleOptimisticallyWithMetaData(C command, CM metaData);
+  /// Handles [command] with [metadata] and optimistic locking.
+  Future<(S, V, SM)> handleOptimisticallyWithMetadata(C command, CM metadata);
 }
 
 /// Private delegated implementation of [StateStoredAggregate].
@@ -177,15 +168,15 @@ final class _StateStoredAggregate<C, S, E, CM, SM>
   Future<S?> fetchState(C command) => _stateRepository.fetchState(command);
 
   @override
-  Future<(S?, SM)> fetchStateWithMetaData(C command) =>
-      _stateRepository.fetchStateWithMetaData(command);
+  Future<(S?, SM)> fetchStateWithMetadata(C command) =>
+      _stateRepository.fetchStateWithMetadata(command);
 
   @override
   Future<S> save(S state) => _stateRepository.save(state);
 
   @override
-  Future<(S, SM)> saveWithMetaData(S state, CM metaData) =>
-      _stateRepository.saveWithMetaData(state, metaData);
+  Future<(S, SM)> saveWithMetadata(S state, CM metadata) =>
+      _stateRepository.saveWithMetadata(state, metadata);
 
   @override
   Future<S> handle(C command) async {
@@ -195,17 +186,14 @@ final class _StateStoredAggregate<C, S, E, CM, SM>
   }
 
   @override
-  Future<(S, SM)> handleWithMetaData(C command, CM metaData) async {
-    final (state, _) = await fetchStateWithMetaData(command);
+  Future<(S, SM)> handleWithMetadata(C command, CM metadata) async {
+    final (state, _) = await fetchStateWithMetadata(command);
     final newState = await computeNewState(state, command);
-    return saveWithMetaData(newState, metaData);
+    return saveWithMetadata(newState, metadata);
   }
 }
 
-/// State-stored aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
+/// Creates a state-stored aggregate from a decider and state repository.
 StateStoredAggregate<C, S, E, CM, SM>
 createStateStoredAggregate<C, S, E, CM, SM>({
   required DeciderContract<C, S, E> decider,
@@ -247,19 +235,19 @@ final class _StateStoredLockingAggregate<C, S, E, V, CM, SM>
       _stateRepository.fetchState(command);
 
   @override
-  Future<(S?, V?, SM)> fetchStateWithMetaData(C command) =>
-      _stateRepository.fetchStateWithMetaData(command);
+  Future<(S?, V?, SM)> fetchStateWithMetadata(C command) =>
+      _stateRepository.fetchStateWithMetadata(command);
 
   @override
   Future<(S, V)> save(S state, V? currentStateVersion) =>
       _stateRepository.save(state, currentStateVersion);
 
   @override
-  Future<(S, V, SM)> saveWithMetaData(
+  Future<(S, V, SM)> saveWithMetadata(
     S state,
     V? currentStateVersion,
-    CM metaData,
-  ) => _stateRepository.saveWithMetaData(state, currentStateVersion, metaData);
+    CM metadata,
+  ) => _stateRepository.saveWithMetadata(state, currentStateVersion, metadata);
 
   @override
   Future<(S, V)> handleOptimistically(C command) async {
@@ -269,20 +257,17 @@ final class _StateStoredLockingAggregate<C, S, E, V, CM, SM>
   }
 
   @override
-  Future<(S, V, SM)> handleOptimisticallyWithMetaData(
+  Future<(S, V, SM)> handleOptimisticallyWithMetadata(
     C command,
-    CM metaData,
+    CM metadata,
   ) async {
-    final (state, version, _) = await fetchStateWithMetaData(command);
+    final (state, version, _) = await fetchStateWithMetadata(command);
     final newState = await computeNewState(state, command);
-    return saveWithMetaData(newState, version, metaData);
+    return saveWithMetadata(newState, version, metadata);
   }
 }
 
-/// Locking state-stored aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
+/// Creates a locking state-stored aggregate.
 StateStoredLockingAggregate<C, S, E, V, CM, SM>
 createStateStoredLockingAggregate<C, S, E, V, CM, SM>({
   required DeciderContract<C, S, E> decider,
@@ -329,15 +314,15 @@ final class _StateStoredOrchestratingAggregate<C, S, E, CM, SM>
   Future<S?> fetchState(C command) => _stateRepository.fetchState(command);
 
   @override
-  Future<(S?, SM)> fetchStateWithMetaData(C command) =>
-      _stateRepository.fetchStateWithMetaData(command);
+  Future<(S?, SM)> fetchStateWithMetadata(C command) =>
+      _stateRepository.fetchStateWithMetadata(command);
 
   @override
   Future<S> save(S state) => _stateRepository.save(state);
 
   @override
-  Future<(S, SM)> saveWithMetaData(S state, CM metaData) =>
-      _stateRepository.saveWithMetaData(state, metaData);
+  Future<(S, SM)> saveWithMetadata(S state, CM metadata) =>
+      _stateRepository.saveWithMetadata(state, metadata);
 
   @override
   Future<S> handle(C command) async {
@@ -347,17 +332,14 @@ final class _StateStoredOrchestratingAggregate<C, S, E, CM, SM>
   }
 
   @override
-  Future<(S, SM)> handleWithMetaData(C command, CM metaData) async {
-    final (state, _) = await fetchStateWithMetaData(command);
+  Future<(S, SM)> handleWithMetadata(C command, CM metadata) async {
+    final (state, _) = await fetchStateWithMetadata(command);
     final newState = await computeNewState(state, command);
-    return saveWithMetaData(newState, metaData);
+    return saveWithMetadata(newState, metadata);
   }
 }
 
-/// Orchestrating state-stored aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
+/// Creates an orchestrating state-stored aggregate.
 StateStoredOrchestratingAggregate<C, S, E, CM, SM>
 createStateStoredOrchestratingAggregate<C, S, E, CM, SM>({
   required DeciderContract<C, S, E> decider,
@@ -408,19 +390,19 @@ final class _StateStoredLockingOrchestratingAggregate<C, S, E, V, CM, SM>
       _stateRepository.fetchState(command);
 
   @override
-  Future<(S?, V?, SM)> fetchStateWithMetaData(C command) =>
-      _stateRepository.fetchStateWithMetaData(command);
+  Future<(S?, V?, SM)> fetchStateWithMetadata(C command) =>
+      _stateRepository.fetchStateWithMetadata(command);
 
   @override
   Future<(S, V)> save(S state, V? currentStateVersion) =>
       _stateRepository.save(state, currentStateVersion);
 
   @override
-  Future<(S, V, SM)> saveWithMetaData(
+  Future<(S, V, SM)> saveWithMetadata(
     S state,
     V? currentStateVersion,
-    CM metaData,
-  ) => _stateRepository.saveWithMetaData(state, currentStateVersion, metaData);
+    CM metadata,
+  ) => _stateRepository.saveWithMetadata(state, currentStateVersion, metadata);
 
   @override
   Future<(S, V)> handleOptimistically(C command) async {
@@ -430,20 +412,17 @@ final class _StateStoredLockingOrchestratingAggregate<C, S, E, V, CM, SM>
   }
 
   @override
-  Future<(S, V, SM)> handleOptimisticallyWithMetaData(
+  Future<(S, V, SM)> handleOptimisticallyWithMetadata(
     C command,
-    CM metaData,
+    CM metadata,
   ) async {
-    final (state, version, _) = await fetchStateWithMetaData(command);
+    final (state, version, _) = await fetchStateWithMetadata(command);
     final newState = await computeNewState(state, command);
-    return saveWithMetaData(newState, version, metaData);
+    return saveWithMetadata(newState, version, metadata);
   }
 }
 
-/// Orchestrating locking state-stored aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
+/// Creates a locking orchestrating state-stored aggregate.
 StateStoredLockingOrchestratingAggregate<C, S, E, V, CM, SM>
 createStateStoredLockingOrchestratingAggregate<C, S, E, V, CM, SM>({
   required DeciderContract<C, S, E> decider,

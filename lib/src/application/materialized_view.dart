@@ -3,43 +3,33 @@ import 'view_state_repository.dart';
 import '../domain/function_types.dart';
 import '../domain/view.dart';
 
-/// Materialized view uses or delegates to a view, via
-/// [ViewStateComputation]`<S, E>`, to handle events of type `E`
-/// and to maintain a state of projection(s) as a result.
+/// Handles events by updating and persisting projection state.
 ///
-/// [MaterializedView] extends [ViewStateComputation] and
-/// [ViewStateRepository], clearly communicating that it is composed of
-/// these two behaviors.
+/// [MaterializedView] combines [ViewStateComputation] and
+/// [ViewStateRepository].
 ///
-/// - `S`: Materialized View state of type `S`
-/// - `E`: Events of type `E` that are handled by the Materialized View
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Иван Дугалић / Ivan Dugalic / @idugalic.
+/// - `S`: materialized-view state type
+/// - `E`: event type
+/// - `M`: metadata type
 abstract interface class MaterializedView<S, E, M>
     implements ViewStateComputation<S, E>, ViewStateRepository<E, S, M> {
   /// Handles [event] by fetching current state, computing new state,
   /// and saving it.
   Future<S> handle(E event);
 
-  /// Handles [event] with [metaData].
-  Future<(S, M)> handleWithMetaData(E event, M metaData);
+  /// Handles [event] with [metadata].
+  Future<(S, M)> handleWithMetadata(E event, M metadata);
 }
 
-/// Materialized view uses or delegates to a view, via
-/// [ViewStateComputation]`<S, E>`, to handle events of type `E`
-/// and to maintain a state of projection(s) as a result.
+/// Handles events with optimistic locking over projection state.
 ///
-/// [MaterializedLockingView] extends [ViewStateComputation] and
-/// [ViewStateLockingRepository] interfaces, clearly communicating that it is
-/// composed of these two behaviors.
+/// [MaterializedLockingView] combines [ViewStateComputation] and
+/// [ViewStateLockingRepository].
 ///
-/// - `S`: Materialized View state of type `S`
-/// - `E`: Events of type `E` that are handled by the Materialized View
-/// - `V`: Version
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Иван Дугалић / Ivan Dugalic / @idugalic.
+/// - `S`: materialized-view state type
+/// - `E`: event type
+/// - `V`: version type
+/// - `M`: metadata type
 abstract interface class MaterializedLockingView<S, E, V, M>
     implements
         ViewStateComputation<S, E>,
@@ -47,25 +37,20 @@ abstract interface class MaterializedLockingView<S, E, V, M>
   /// Handles [event] with optimistic locking.
   Future<(S, V)> handleOptimistically(E event);
 
-  /// Handles [event] with [metaData] and optimistic locking.
-  Future<(S, V, M)> handleOptimisticallyWithMetaData(E event, M metaData);
+  /// Handles [event] with [metadata] and optimistic locking.
+  Future<(S, V, M)> handleOptimisticallyWithMetadata(E event, M metadata);
 }
 
-/// Materialized view uses or delegates to a view, via
-/// [ViewStateComputation]`<S, E>`, to handle events of type `E`
-/// and to maintain a state of projection(s) as a result.
+/// Handles events with optimistic locking and event deduplication.
 ///
-/// [MaterializedLockingDeduplicationView] extends [ViewStateComputation] and
-/// [ViewStateLockingDeduplicationRepository] interfaces, clearly communicating
-/// that it is composed of these two behaviors.
+/// [MaterializedLockingDeduplicationView] combines [ViewStateComputation] and
+/// [ViewStateLockingDeduplicationRepository].
 ///
-/// - `S`: Materialized View state of type `S`
-/// - `E`: Events of type `E` that are handled by the Materialized View
-/// - `EV`: Event Version
-/// - `SV`: State version
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Иван Дугалић / Ivan Dugalic / @idugalic.
+/// - `S`: materialized-view state type
+/// - `E`: event type
+/// - `EV`: event version type
+/// - `SV`: state version type
+/// - `M`: metadata type
 abstract interface class MaterializedLockingDeduplicationView<S, E, EV, SV, M>
     implements
         ViewStateComputation<S, E>,
@@ -76,11 +61,11 @@ abstract interface class MaterializedLockingDeduplicationView<S, E, EV, SV, M>
     (E, EV) eventAndVersion,
   );
 
-  /// Handles [eventAndVersion] with [metaData], optimistic locking, and event
+  /// Handles [eventAndVersion] with [metadata], optimistic locking, and event
   /// deduplication.
-  Future<(S, SV, M)> handleOptimisticallyWithDeduplicationAndMetaData(
+  Future<(S, SV, M)> handleOptimisticallyWithDeduplicationAndMetadata(
     (E, EV) eventAndVersion,
-    M metaData,
+    M metadata,
   );
 }
 
@@ -113,15 +98,15 @@ final class _MaterializedView<S, E, M>
   Future<S?> fetchState(E event) => _repository.fetchState(event);
 
   @override
-  Future<(S?, M)> fetchStateWithMetaData(E event) =>
-      _repository.fetchStateWithMetaData(event);
+  Future<(S?, M)> fetchStateWithMetadata(E event) =>
+      _repository.fetchStateWithMetadata(event);
 
   @override
   Future<S> save(S state) => _repository.save(state);
 
   @override
-  Future<(S, M)> saveWithMetaData(S state, M metaData) =>
-      _repository.saveWithMetaData(state, metaData);
+  Future<(S, M)> saveWithMetadata(S state, M metadata) =>
+      _repository.saveWithMetadata(state, metadata);
 
   @override
   Future<S> handle(E event) async {
@@ -131,29 +116,14 @@ final class _MaterializedView<S, E, M>
   }
 
   @override
-  Future<(S, M)> handleWithMetaData(E event, M metaData) async {
-    final (state, _) = await fetchStateWithMetaData(event);
+  Future<(S, M)> handleWithMetadata(E event, M metadata) async {
+    final (state, _) = await fetchStateWithMetadata(event);
     final newState = computeNewState(state, event);
-    return saveWithMetaData(newState, metaData);
+    return saveWithMetadata(newState, metadata);
   }
 }
 
-/// Materialized View constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it natively, requiring
-/// zero boilerplate code.
-///
-/// - `S`: Aggregate state of type `S`
-/// - `E`: Events of type `E` that are used internally to build or fold new
-///   state
-/// - `view`: a view component of type [View]`<S, E>`
-/// - `viewStateRepository`: interface for `S`tate management/persistence - dependencies by delegation
-///
-/// Returns an object of type [MaterializedView]`<S, E>`.
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Иван Дугалић / Ivan Dugalic / @idugalic.
+/// Creates a materialized view from a view and state repository.
 MaterializedView<S, E, M> createMaterializedView<S, E, M>({
   required View<S, E> view,
   required ViewStateRepository<E, S, M> viewStateRepository,
@@ -190,19 +160,19 @@ final class _MaterializedLockingView<S, E, V, M>
   Future<(S?, V?)> fetchState(E event) => _repository.fetchState(event);
 
   @override
-  Future<(S?, V?, M)> fetchStateWithMetaData(E event) =>
-      _repository.fetchStateWithMetaData(event);
+  Future<(S?, V?, M)> fetchStateWithMetadata(E event) =>
+      _repository.fetchStateWithMetadata(event);
 
   @override
   Future<(S, V)> save(S state, V? currentStateVersion) =>
       _repository.save(state, currentStateVersion);
 
   @override
-  Future<(S, V, M)> saveWithMetaData(
+  Future<(S, V, M)> saveWithMetadata(
     S state,
     V? currentStateVersion,
-    M metaData,
-  ) => _repository.saveWithMetaData(state, currentStateVersion, metaData);
+    M metadata,
+  ) => _repository.saveWithMetadata(state, currentStateVersion, metadata);
 
   @override
   Future<(S, V)> handleOptimistically(E event) async {
@@ -212,33 +182,17 @@ final class _MaterializedLockingView<S, E, V, M>
   }
 
   @override
-  Future<(S, V, M)> handleOptimisticallyWithMetaData(
+  Future<(S, V, M)> handleOptimisticallyWithMetadata(
     E event,
-    M metaData,
+    M metadata,
   ) async {
-    final (state, version, _) = await fetchStateWithMetaData(event);
+    final (state, version, _) = await fetchStateWithMetadata(event);
     final newState = computeNewState(state, event);
-    return saveWithMetaData(newState, version, metaData);
+    return saveWithMetadata(newState, version, metadata);
   }
 }
 
-/// Materialized Locking View constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it natively, requiring
-/// zero boilerplate code.
-///
-/// - `S`: Aggregate state of type `S`
-/// - `E`: Events of type `E` that are used internally to build or fold new
-///   state
-/// - `V`: Version
-/// - `view`: a view component of type [View]`<S, E>`
-/// - `viewStateLockingRepository`: interface for `S`tate management/persistence - dependencies by delegation
-///
-/// Returns an object of type [MaterializedLockingView]`<S, E, V>`.
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Иван Дугалић / Ivan Dugalic / @idugalic.
+/// Creates a locking materialized view.
 MaterializedLockingView<S, E, V, M> createMaterializedLockingView<S, E, V, M>({
   required View<S, E> view,
   required ViewStateLockingRepository<E, S, V, M> viewStateLockingRepository,
@@ -280,24 +234,24 @@ final class _MaterializedLockingDeduplicationView<S, E, EV, SV, M>
   Future<(S?, SV?)> fetchState(E event) => _repository.fetchState(event);
 
   @override
-  Future<(S?, SV?, M)> fetchStateWithMetaData(E event) =>
-      _repository.fetchStateWithMetaData(event);
+  Future<(S?, SV?, M)> fetchStateWithMetadata(E event) =>
+      _repository.fetchStateWithMetadata(event);
 
   @override
   Future<(S, SV)> save(S state, EV eventVersion, SV? currentStateVersion) =>
       _repository.save(state, eventVersion, currentStateVersion);
 
   @override
-  Future<(S, SV, M)> saveWithMetaData(
+  Future<(S, SV, M)> saveWithMetadata(
     S state,
     EV eventVersion,
     SV? currentStateVersion,
-    M metaData,
-  ) => _repository.saveWithMetaData(
+    M metadata,
+  ) => _repository.saveWithMetadata(
     state,
     eventVersion,
     currentStateVersion,
-    metaData,
+    metadata,
   );
 
   @override
@@ -311,42 +265,23 @@ final class _MaterializedLockingDeduplicationView<S, E, EV, SV, M>
   }
 
   @override
-  Future<(S, SV, M)> handleOptimisticallyWithDeduplicationAndMetaData(
+  Future<(S, SV, M)> handleOptimisticallyWithDeduplicationAndMetadata(
     (E, EV) eventAndVersion,
-    M metaData,
+    M metadata,
   ) async {
     final (event, eventVersion) = eventAndVersion;
-    final (state, currentStateVersion, _) = await fetchStateWithMetaData(event);
+    final (state, currentStateVersion, _) = await fetchStateWithMetadata(event);
     final newState = computeNewState(state, event);
-    return saveWithMetaData(
+    return saveWithMetadata(
       newState,
       eventVersion,
       currentStateVersion,
-      metaData,
+      metadata,
     );
   }
 }
 
-/// Materialized Locking Deduplication View constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it natively, requiring
-/// zero boilerplate code.
-///
-/// - `S`: Aggregate state of type `S`
-/// - `E`: Events of type `E` that are used internally to build or fold new
-///   state
-/// - `EV`: Event Version
-/// - `SV`: State Version
-/// - `view`: a view component of type [View]`<S, E>`
-/// - `viewStateLockingDeduplicationRepository`: interface for `S`tate
-///   management/persistence - dependencies by delegation
-///
-/// Returns an object of type
-/// [MaterializedLockingDeduplicationView]`<S, E, EV, SV>`.
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Иван Дугалић / Ivan Dugalic / @idugalic.
+/// Creates a locking deduplicating materialized view.
 MaterializedLockingDeduplicationView<S, E, EV, SV, M>
 createMaterializedLockingDeduplicationView<S, E, EV, SV, M>({
   required View<S, E> view,

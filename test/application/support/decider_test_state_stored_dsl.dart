@@ -4,17 +4,17 @@ import 'package:test/test.dart';
 // State Repository
 extension ApplicationStateStoredAggregateTestDsl<C, S, E> on Decider<C, S, E> {
   GivenStateRepositoryWhenStep<C, S, E> givenStateRepository(
-    StateRepository<C, S, NoMetaData, NoMetaData> repository,
+    StateRepository<C, S, NoMetadata, NoMetadata> repository,
   ) => GivenStateRepositoryWhenStep(this, repository);
 
   GivenStateLockingRepositoryWhenStep<C, S, E, V>
   givenStateLockingRepository<V>(
-    StateLockingRepository<C, S, V, NoMetaData, NoMetaData> repository,
+    StateLockingRepository<C, S, V, NoMetadata, NoMetadata> repository,
   ) => GivenStateLockingRepositoryWhenStep(this, repository);
 
   GivenSagaAndStateRepositoryWhenStep<C, S, E> givenSagaAndStateRepository(
     SagaContract<E, C> saga,
-    StateRepository<C, S, NoMetaData, NoMetaData> repository,
+    StateRepository<C, S, NoMetadata, NoMetadata> repository,
   ) => GivenSagaAndStateRepositoryWhenStep(this, saga, repository);
 }
 
@@ -22,7 +22,7 @@ final class GivenStateRepositoryWhenStep<C, S, E> {
   const GivenStateRepositoryWhenStep(this._decider, this._repository);
 
   final Decider<C, S, E> _decider;
-  final StateRepository<C, S, NoMetaData, NoMetaData> _repository;
+  final StateRepository<C, S, NoMetadata, NoMetadata> _repository;
 
   GivenStateRepositoryThenStep<C, S, E> whenCommand(C command) =>
       GivenStateRepositoryThenStep(_decider, _repository, command);
@@ -36,7 +36,7 @@ final class GivenStateRepositoryThenStep<C, S, E> {
   );
 
   final Decider<C, S, E> _decider;
-  final StateRepository<C, S, NoMetaData, NoMetaData> _repository;
+  final StateRepository<C, S, NoMetadata, NoMetadata> _repository;
   final C _command;
 
   Future<void> thenState(S expected) async {
@@ -55,7 +55,7 @@ final class GivenStateLockingRepositoryWhenStep<C, S, E, V> {
   const GivenStateLockingRepositoryWhenStep(this._decider, this._repository);
 
   final Decider<C, S, E> _decider;
-  final StateLockingRepository<C, S, V, NoMetaData, NoMetaData> _repository;
+  final StateLockingRepository<C, S, V, NoMetadata, NoMetadata> _repository;
 
   GivenStateLockingRepositoryThenStep<C, S, E, V> whenCommand(C command) =>
       GivenStateLockingRepositoryThenStep(_decider, _repository, command);
@@ -69,7 +69,7 @@ final class GivenStateLockingRepositoryThenStep<C, S, E, V> {
   );
 
   final Decider<C, S, E> _decider;
-  final StateLockingRepository<C, S, V, NoMetaData, NoMetaData> _repository;
+  final StateLockingRepository<C, S, V, NoMetadata, NoMetadata> _repository;
   final C _command;
 
   Future<void> thenStateAndVersion((S, V) expected) async {
@@ -93,7 +93,7 @@ final class GivenSagaAndStateRepositoryWhenStep<C, S, E> {
 
   final Decider<C, S, E> _decider;
   final SagaContract<E, C> _saga;
-  final StateRepository<C, S, NoMetaData, NoMetaData> _repository;
+  final StateRepository<C, S, NoMetadata, NoMetadata> _repository;
 
   GivenSagaAndStateRepositoryThenStep<C, S, E> whenCommand(C command) =>
       GivenSagaAndStateRepositoryThenStep(
@@ -114,7 +114,7 @@ final class GivenSagaAndStateRepositoryThenStep<C, S, E> {
 
   final Decider<C, S, E> _decider;
   final SagaContract<E, C> _saga;
-  final StateRepository<C, S, NoMetaData, NoMetaData> _repository;
+  final StateRepository<C, S, NoMetadata, NoMetadata> _repository;
   final C _command;
 
   Future<void> thenState(S expected) async {

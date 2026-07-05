@@ -1,0 +1,25 @@
+fmodel-dart
+
+This package is a Dart port of FModel.
+
+Portions of the README, documentation, examples, domain/application concepts,
+and image assets are copied or adapted from the original FModel project:
+
+  https://github.com/fraktalio/fmodel
+
+Original FModel copyright:
+
+  Copyright 2023 Fraktalio D.O.O. All rights reserved.
+
+Original FModel material is licensed under the Apache License, Version 2.0.
+The Apache License, Version 2.0 is included in this package as LICENSE.
+
+Original FModel authorship is attributed to Ivan Dugalic (gh: @Idugalic) and
+Fraktalio.
+
+Ephemeral View was contributed in the original FModel project by Domenic
+Cassisi (gh: @DomenicDev).
+
+The Dart port is by Dastan Abdrakhmanov (gh: @dclimber).
+
+Porting assistance used OpenAI Codex 5.3, 5.4, and 5.5 models.

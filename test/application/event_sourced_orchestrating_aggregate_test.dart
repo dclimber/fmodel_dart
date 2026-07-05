@@ -94,8 +94,8 @@ final class _CounterEventRepository
         EventRepository<
           _CounterCommand,
           _CounterEvent,
-          NoMetaData,
-          NoMetaData
+          NoMetadata,
+          NoMetadata
         > {
   @override
   Stream<_CounterEvent> fetchEvents(_CounterCommand command) =>
@@ -112,8 +112,8 @@ final class _CounterLockingEventRepository
           _CounterCommand,
           _CounterEvent,
           int,
-          NoMetaData,
-          NoMetaData
+          NoMetadata,
+          NoMetadata
         > {
   @override
   Stream<(_CounterEvent, int)> fetchEvents(_CounterCommand command) =>

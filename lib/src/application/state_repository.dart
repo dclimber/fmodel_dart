@@ -1,143 +1,89 @@
 import 'metadata.dart';
 
-/// State repository interface.
+/// Stores and retrieves aggregate state for state-stored aggregates.
 ///
 /// - `C`: command type
 /// - `S`: state type
 /// - `CM`: command metadata type
 /// - `SM`: state metadata type
-///
-/// Original author: Иван Дугалић / Ivan Dugalic / @idugalic
-/// Ported to Dart by Dastan Abdrakhmanov / @dclimber
 abstract interface class StateRepository<C, S, CM, SM> {
-  /// Fetch state.
-  ///
-  /// - `command`: command of type `C`
-  ///
-  /// Returns the state of type `S`, or `null`.
+  /// Returns the state associated with [command], or `null`.
   Future<S?> fetchState(C command);
 
-  /// Fetch state and metadata.
-  ///
-  /// - `command`: command of type `C`
-  ///
-  /// Returns the record of current state `S?` and metadata of type `SM`.
-  Future<(S?, SM)> fetchStateWithMetaData(C command);
+  /// Returns the state associated with [command] and its metadata.
+  Future<(S?, SM)> fetchStateWithMetadata(C command);
 
-  /// Save state.
-  ///
-  /// - `state`: state of type `S`
-  ///
-  /// Returns the newly saved state of type `S`.
+  /// Persists [state] and returns the saved state.
   Future<S> save(S state);
 
-  /// Save state and metadata.
-  ///
-  /// - `state`: state of type `S`
-  /// - `metaData`: metadata of type `CM`
-  ///
-  /// Returns the newly saved state and metadata as `(S, SM)`.
-  Future<(S, SM)> saveWithMetaData(S state, CM metaData);
+  /// Persists [state] with [metadata] and returns state metadata.
+  Future<(S, SM)> saveWithMetadata(S state, CM metadata);
 }
 
-/// Default implementation of two methods for [StateRepository].
+/// Default metadata behavior for [StateRepository].
 mixin StateRepositoryDefaults<C, S>
-    implements StateRepository<C, S, NoMetaData, NoMetaData> {
+    implements StateRepository<C, S, NoMetadata, NoMetadata> {
   /// Empty metadata returned by default metadata methods.
-  NoMetaData get emptyMetaData => noMetaData;
+  NoMetadata get emptyMetadata => noMetadata;
 
   @override
-  Future<(S?, NoMetaData)> fetchStateWithMetaData(C command) async {
-    return (await fetchState(command), emptyMetaData);
+  Future<(S?, NoMetadata)> fetchStateWithMetadata(C command) async {
+    return (await fetchState(command), emptyMetadata);
   }
 
   @override
-  Future<(S, NoMetaData)> saveWithMetaData(S state, NoMetaData metaData) async {
-    return (await save(state), emptyMetaData);
+  Future<(S, NoMetadata)> saveWithMetadata(S state, NoMetadata metadata) async {
+    return (await save(state), emptyMetadata);
   }
 }
 
-/// State locking repository interface.
+/// Stores and retrieves aggregate state with optimistic locking.
 ///
-/// Explicitly enables `optimistic locking` mechanism.
-///
-/// If you fetch an item/state from storage, the application records the
-/// `version` number of that item. You can update/save the item/state, but only
-/// if the `version` number in the storage has not changed. If there is a
-/// `version` mismatch, it means that someone else has modified the item/state
-/// before you did.
+/// The repository returns the version of fetched state. Saves can use that
+/// version to reject updates when the stored state changed concurrently.
 ///
 /// - `C`: command type
 /// - `S`: state type
 /// - `V`: version type
 /// - `CM`: command metadata type
 /// - `SM`: state metadata type
-///
-/// Original author: Иван Дугалић / Ivan Dugalic / @idugalic
-/// Ported to Dart by Dastan Abdrakhmanov / @dclimber
 abstract interface class StateLockingRepository<C, S, V, CM, SM> {
-  /// Fetch state and version.
-  ///
-  /// - `command`: command of type `C`
-  ///
-  /// Returns a record of current state `S?` and current version `V?`.
+  /// Returns the state associated with [command] and its current version.
   Future<(S?, V?)> fetchState(C command);
 
-  /// Fetch state, version and metadata.
-  ///
-  /// - `command`: command of type `C`
-  ///
-  /// Returns the record of current state `S?`, current version `V?`, and
-  /// metadata of type `SM`.
-  Future<(S?, V?, SM)> fetchStateWithMetaData(C command);
+  /// Returns the state, current version, and metadata for [command].
+  Future<(S?, V?, SM)> fetchStateWithMetadata(C command);
 
-  /// Save state.
-  ///
-  /// You can update/save the item/state, but only if the `version` number in
-  /// the storage has not changed.
-  ///
-  /// - `state`: state of type `S`
-  /// - `currentStateVersion`: current state version of type `V?`
-  ///
-  /// Returns the newly saved state and version as `(S, V)`.
+  /// Persists [state] if [currentStateVersion] still matches storage.
   Future<(S, V)> save(S state, V? currentStateVersion);
 
-  /// Save state and metadata.
-  ///
-  /// You can update/save the item/state, but only if the `version` number in
-  /// the storage has not changed.
-  ///
-  /// - `state`: state of type `S`
-  /// - `currentStateVersion`: current state version of type `V?`
-  /// - `metaData`: metadata of type `CM`
-  ///
-  /// Returns the newly saved state and metadata as `(S, V, SM)`.
-  Future<(S, V, SM)> saveWithMetaData(
+  /// Persists [state] with [metadata] if the version still matches storage.
+  Future<(S, V, SM)> saveWithMetadata(
     S state,
     V? currentStateVersion,
-    CM metaData,
+    CM metadata,
   );
 }
 
-/// Default implementation of two methods for [StateLockingRepository].
+/// Default metadata behavior for [StateLockingRepository].
 mixin StateLockingRepositoryDefaults<C, S, V>
-    implements StateLockingRepository<C, S, V, NoMetaData, NoMetaData> {
+    implements StateLockingRepository<C, S, V, NoMetadata, NoMetadata> {
   /// Empty metadata returned by default metadata methods.
-  NoMetaData get emptyMetaData => noMetaData;
+  NoMetadata get emptyMetadata => noMetadata;
 
   @override
-  Future<(S?, V?, NoMetaData)> fetchStateWithMetaData(C command) async {
+  Future<(S?, V?, NoMetadata)> fetchStateWithMetadata(C command) async {
     final (state, version) = await fetchState(command);
-    return (state, version, emptyMetaData);
+    return (state, version, emptyMetadata);
   }
 
   @override
-  Future<(S, V, NoMetaData)> saveWithMetaData(
+  Future<(S, V, NoMetadata)> saveWithMetadata(
     S state,
     V? currentStateVersion,
-    NoMetaData metaData,
+    NoMetadata metadata,
   ) async {
     final (savedState, savedVersion) = await save(state, currentStateVersion);
-    return (savedState, savedVersion, emptyMetaData);
+    return (savedState, savedVersion, emptyMetadata);
   }
 }

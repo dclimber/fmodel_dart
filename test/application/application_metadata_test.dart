@@ -18,14 +18,14 @@ void main() {
           stateRepository: repository,
         );
 
-        final result = await aggregate.handleWithMetaData(
+        final result = await aggregate.handleWithMetadata(
           const _IncrementCommand(2),
-          const _CommandMetaData('c-1'),
+          const _CommandMetadata('c-1'),
         );
 
         expect(result.$1, 2);
-        expect(result.$2, const _StateMetaData('c-1'));
-        expect(repository.savedMetaData, const _CommandMetaData('c-1'));
+        expect(result.$2, const _StateMetadata('c-1'));
+        expect(repository.savedMetadata, const _CommandMetadata('c-1'));
       },
     );
 
@@ -39,14 +39,14 @@ void main() {
         viewStateRepository: repository,
       );
 
-      final result = await materializedView.handleWithMetaData(
+      final result = await materializedView.handleWithMetadata(
         const _Incremented(3),
-        const _EventMetaData('t-1'),
+        const _EventMetadata('t-1'),
       );
 
       expect(result.$1, 3);
-      expect(result.$2, const _EventMetaData('t-1'));
-      expect(repository.savedMetaData, const _EventMetaData('t-1'));
+      expect(result.$2, const _EventMetadata('t-1'));
+      expect(repository.savedMetadata, const _EventMetadata('t-1'));
     });
   });
 }
@@ -63,40 +63,40 @@ final class _Incremented {
   final int amount;
 }
 
-final class _CommandMetaData {
-  const _CommandMetaData(this.correlationId);
+final class _CommandMetadata {
+  const _CommandMetadata(this.correlationId);
 
   final String correlationId;
 
   @override
   bool operator ==(Object other) =>
-      other is _CommandMetaData && other.correlationId == correlationId;
+      other is _CommandMetadata && other.correlationId == correlationId;
 
   @override
   int get hashCode => correlationId.hashCode;
 }
 
-final class _StateMetaData {
-  const _StateMetaData(this.correlationId);
+final class _StateMetadata {
+  const _StateMetadata(this.correlationId);
 
   final String correlationId;
 
   @override
   bool operator ==(Object other) =>
-      other is _StateMetaData && other.correlationId == correlationId;
+      other is _StateMetadata && other.correlationId == correlationId;
 
   @override
   int get hashCode => correlationId.hashCode;
 }
 
-final class _EventMetaData {
-  const _EventMetaData(this.traceId);
+final class _EventMetadata {
+  const _EventMetadata(this.traceId);
 
   final String traceId;
 
   @override
   bool operator ==(Object other) =>
-      other is _EventMetaData && other.traceId == traceId;
+      other is _EventMetadata && other.traceId == traceId;
 
   @override
   int get hashCode => traceId.hashCode;
@@ -107,53 +107,53 @@ final class _IntStateRepository
         StateRepository<
           _IncrementCommand,
           int,
-          _CommandMetaData,
-          _StateMetaData
+          _CommandMetadata,
+          _StateMetadata
         > {
-  _CommandMetaData? savedMetaData;
+  _CommandMetadata? savedMetadata;
 
   @override
   Future<int?> fetchState(_IncrementCommand command) async => 0;
 
   @override
-  Future<(int?, _StateMetaData)> fetchStateWithMetaData(
+  Future<(int?, _StateMetadata)> fetchStateWithMetadata(
     _IncrementCommand command,
-  ) async => (0, const _StateMetaData('fetch'));
+  ) async => (0, const _StateMetadata('fetch'));
 
   @override
   Future<int> save(int state) async => state;
 
   @override
-  Future<(int, _StateMetaData)> saveWithMetaData(
+  Future<(int, _StateMetadata)> saveWithMetadata(
     int state,
-    _CommandMetaData metaData,
+    _CommandMetadata metadata,
   ) async {
-    savedMetaData = metaData;
-    return (state, _StateMetaData(metaData.correlationId));
+    savedMetadata = metadata;
+    return (state, _StateMetadata(metadata.correlationId));
   }
 }
 
 final class _IntViewRepository
-    implements ViewStateRepository<_Incremented, int, _EventMetaData> {
-  _EventMetaData? savedMetaData;
+    implements ViewStateRepository<_Incremented, int, _EventMetadata> {
+  _EventMetadata? savedMetadata;
 
   @override
   Future<int?> fetchState(_Incremented event) async => 0;
 
   @override
-  Future<(int?, _EventMetaData)> fetchStateWithMetaData(
+  Future<(int?, _EventMetadata)> fetchStateWithMetadata(
     _Incremented event,
-  ) async => (0, const _EventMetaData('fetch'));
+  ) async => (0, const _EventMetadata('fetch'));
 
   @override
   Future<int> save(int state) async => state;
 
   @override
-  Future<(int, _EventMetaData)> saveWithMetaData(
+  Future<(int, _EventMetadata)> saveWithMetadata(
     int state,
-    _EventMetaData metaData,
+    _EventMetadata metadata,
   ) async {
-    savedMetaData = metaData;
-    return (state, metaData);
+    savedMetadata = metadata;
+    return (state, metadata);
   }
 }

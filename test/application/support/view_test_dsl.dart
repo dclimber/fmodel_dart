@@ -37,7 +37,7 @@ final class GivenRepositoryThenStep<S, E, Q> {
 // Materilized view
 extension ApplicationMaterializedViewTestDsl<S, E> on View<S, E> {
   GivenMaterializedRepositoryWhenStep<S, E> givenStateRepository(
-    ViewStateRepository<E, S, NoMetaData> repository,
+    ViewStateRepository<E, S, NoMetadata> repository,
   ) => GivenMaterializedRepositoryWhenStep(this, repository);
 }
 
@@ -45,7 +45,7 @@ final class GivenMaterializedRepositoryWhenStep<S, E> {
   const GivenMaterializedRepositoryWhenStep(this._view, this._repository);
 
   final View<S, E> _view;
-  final ViewStateRepository<E, S, NoMetaData> _repository;
+  final ViewStateRepository<E, S, NoMetadata> _repository;
 
   GivenMaterializedRepositoryThenStep<S, E> whenEvent(E event) =>
       GivenMaterializedRepositoryThenStep(_view, _repository, event);
@@ -59,7 +59,7 @@ final class GivenMaterializedRepositoryThenStep<S, E> {
   );
 
   final View<S, E> _view;
-  final ViewStateRepository<E, S, NoMetaData> _repository;
+  final ViewStateRepository<E, S, NoMetadata> _repository;
   final E _event;
 
   Future<void> thenState(S expected) async {
@@ -74,7 +74,7 @@ final class GivenMaterializedRepositoryThenStep<S, E> {
 // Materialized Locking View
 extension ApplicationMaterializedLockingViewTestDsl<S, E, V> on View<S, E> {
   GivenViewStateLockingRepositoryWhenStep<S, E, V> givenStateLockingRepository(
-    ViewStateLockingRepository<E, S, V, NoMetaData> repository,
+    ViewStateLockingRepository<E, S, V, NoMetadata> repository,
   ) => GivenViewStateLockingRepositoryWhenStep(this, repository);
 }
 
@@ -82,7 +82,7 @@ final class GivenViewStateLockingRepositoryWhenStep<S, E, V> {
   const GivenViewStateLockingRepositoryWhenStep(this._view, this._repository);
 
   final View<S, E> _view;
-  final ViewStateLockingRepository<E, S, V, NoMetaData> _repository;
+  final ViewStateLockingRepository<E, S, V, NoMetadata> _repository;
 
   GivenMaterializedLockingRepositoryThenStep<S, E, V> whenEvent(E event) =>
       GivenMaterializedLockingRepositoryThenStep(_view, _repository, event);
@@ -96,7 +96,7 @@ final class GivenMaterializedLockingRepositoryThenStep<S, E, V> {
   );
 
   final View<S, E> _view;
-  final ViewStateLockingRepository<E, S, V, NoMetaData> _repository;
+  final ViewStateLockingRepository<E, S, V, NoMetadata> _repository;
   final E _event;
 
   Future<void> thenStateAndVersion((S, V) expected) async {
@@ -113,7 +113,7 @@ extension ApplicationMaterializedLockingDeduplicationViewTestDsl<S, E, EV, SV>
     on View<S, E> {
   GivenViewStateLockingDeduplicationRepositoryWhenStep<S, E, EV, SV>
   givenStateLockingDeduplicationRepository(
-    ViewStateLockingDeduplicationRepository<E, S, EV, SV, NoMetaData>
+    ViewStateLockingDeduplicationRepository<E, S, EV, SV, NoMetadata>
     repository,
   ) => GivenViewStateLockingDeduplicationRepositoryWhenStep(this, repository);
 }
@@ -125,7 +125,7 @@ final class GivenViewStateLockingDeduplicationRepositoryWhenStep<S, E, EV, SV> {
   );
 
   final View<S, E> _view;
-  final ViewStateLockingDeduplicationRepository<E, S, EV, SV, NoMetaData>
+  final ViewStateLockingDeduplicationRepository<E, S, EV, SV, NoMetadata>
   _repository;
 
   GivenMaterializedLockingDeduplicationRepositoryThenStep<S, E, EV, SV>
@@ -150,7 +150,7 @@ final class GivenMaterializedLockingDeduplicationRepositoryThenStep<
   );
 
   final View<S, E> _view;
-  final ViewStateLockingDeduplicationRepository<E, S, EV, SV, NoMetaData>
+  final ViewStateLockingDeduplicationRepository<E, S, EV, SV, NoMetadata>
   _repository;
   final (E, EV) _eventAndVersion;
 

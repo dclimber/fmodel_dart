@@ -23,7 +23,7 @@ The library is non-intrusive. You can use only the `domain` primitives and model
 the orchestration yourself, or use the `application` layer when its repository
 contracts match your needs.
 
-![event-modeling](.assets/event-modeling.png)
+![event-modeling](assets/event-modeling.png)
 
 ## Table of Contents
 
@@ -125,7 +125,7 @@ three generic parameters:
 - `decide: (C, S) -> Stream<E>`
 - `evolve: (S, E) -> S`
 
-![event sourced vs state stored](.assets/es-ss-system.png)
+![event sourced vs state stored](assets/es-ss-system.png)
 
 There is more to it. You can switch from one system type to another, or have
 both flavors included within your system landscape.
@@ -177,7 +177,7 @@ final class Decider<C, S, E> implements DeciderContract<C, S, E> {
 `Decider` is the most important datatype, but it is not the only one. There are
 others:
 
-![onion architecture image](.assets/onion.png)
+![onion architecture image](assets/onion.png)
 
 ## Decider
 
@@ -322,7 +322,7 @@ restaurantOrderDecider() {
 
 </details>
 
-![decider image](.assets/decider.png)
+![decider image](assets/decider.png)
 
 ### Decider extensions and functions
 
@@ -360,7 +360,7 @@ the aggregate fetches the current event stream via `EventRepository.fetchEvents`
 delegates the command to the decider, and stores the new events via
 `EventRepository.save`.
 
-![event sourced aggregate](.assets/es-aggregate.png)
+![event sourced aggregate](assets/es-aggregate.png)
 
 `EventSourcingAggregate` extends `DeciderContract` and `EventRepository`,
 clearly communicating that it is composed out of these two behaviors.
@@ -373,8 +373,8 @@ final aggregate = createEventSourcingAggregate<
   RestaurantOrderCommand,
   RestaurantOrder?,
   RestaurantOrderEvent,
-  NoMetaData,
-  NoMetaData
+  NoMetadata,
+  NoMetadata
 >(
   decider: restaurantOrderDecider(),
   eventRepository: restaurantOrderEventRepository,
@@ -389,8 +389,8 @@ typedef RestaurantOrderAggregate = EventSourcingAggregate<
   RestaurantOrderCommand,
   RestaurantOrder?,
   RestaurantOrderEvent,
-  NoMetaData,
-  NoMetaData
+  NoMetadata,
+  NoMetadata
 >;
 
 RestaurantOrderAggregate restaurantOrderAggregate({
@@ -402,8 +402,8 @@ RestaurantOrderAggregate restaurantOrderAggregate({
   required EventRepository<
     RestaurantOrderCommand,
     RestaurantOrderEvent,
-    NoMetaData,
-    NoMetaData
+    NoMetadata,
+    NoMetadata
   > eventRepository,
 }) {
   return createEventSourcingAggregate(
@@ -422,7 +422,7 @@ produce new state. It belongs to the Application layer. To handle a command,
 the aggregate fetches current state via `StateRepository.fetchState`, delegates
 the command to the decider, and stores the new state via `StateRepository.save`.
 
-![state stored aggregate](.assets/ss-aggregate.png)
+![state stored aggregate](assets/ss-aggregate.png)
 
 `StateStoredAggregate` extends `StateComputation` and `StateRepository`, clearly
 communicating that it is composed out of these two behaviors.
@@ -432,8 +432,8 @@ final aggregate = createStateStoredAggregate<
   RestaurantOrderCommand,
   RestaurantOrder?,
   RestaurantOrderEvent,
-  NoMetaData,
-  NoMetaData
+  NoMetadata,
+  NoMetadata
 >(
   decider: restaurantOrderDecider(),
   stateRepository: restaurantOrderStateRepository,
@@ -448,8 +448,8 @@ typedef RestaurantOrderStateStoredAggregate = StateStoredAggregate<
   RestaurantOrderCommand,
   RestaurantOrder?,
   RestaurantOrderEvent,
-  NoMetaData,
-  NoMetaData
+  NoMetadata,
+  NoMetadata
 >;
 
 RestaurantOrderStateStoredAggregate restaurantOrderStateStoredAggregate({
@@ -461,8 +461,8 @@ RestaurantOrderStateStoredAggregate restaurantOrderStateStoredAggregate({
   required StateRepository<
     RestaurantOrderCommand,
     RestaurantOrder?,
-    NoMetaData,
-    NoMetaData
+    NoMetadata,
+    NoMetadata
   > stateRepository,
 }) {
   return createStateStoredAggregate(
@@ -477,7 +477,7 @@ RestaurantOrderStateStoredAggregate restaurantOrderStateStoredAggregate({
 The logic is orchestrated on the application layer. The components and functions
 are composed in different ways to support a variety of requirements.
 
-![aggregates-application-layer](.assets/aggregates.png)
+![aggregates-application-layer](assets/aggregates.png)
 
 ## View
 
@@ -550,7 +550,7 @@ View<RestaurantOrderViewState?, RestaurantOrderEvent> restaurantOrderView() {
 
 </details>
 
-![view image](.assets/view.png)
+![view image](assets/view.png)
 
 ### View extensions and functions
 
@@ -590,7 +590,7 @@ clearly communicating that it is composed out of these two behaviors.
 final materializedView = createMaterializedView<
   RestaurantOrderViewState?,
   RestaurantOrderEvent,
-  NoMetaData
+  NoMetadata
 >(
   view: restaurantOrderView(),
   viewStateRepository: restaurantOrderViewRepository,
@@ -604,7 +604,7 @@ final materializedView = createMaterializedView<
 typedef RestaurantOrderMaterializedView = MaterializedView<
   RestaurantOrderViewState?,
   RestaurantOrderEvent,
-  NoMetaData
+  NoMetadata
 >;
 
 RestaurantOrderMaterializedView restaurantOrderMaterializedView({
@@ -612,7 +612,7 @@ RestaurantOrderMaterializedView restaurantOrderMaterializedView({
   required ViewStateRepository<
     RestaurantOrderEvent,
     RestaurantOrderViewState?,
-    NoMetaData
+    NoMetadata
   > viewStateRepository,
 }) {
   return createMaterializedView(
@@ -627,7 +627,7 @@ RestaurantOrderMaterializedView restaurantOrderMaterializedView({
 The logic is orchestrated on the application layer. The components and functions
 are composed in different ways to support a variety of requirements.
 
-![materialized-views-application-layer](.assets/mviews.png)
+![materialized-views-application-layer](assets/mviews.png)
 
 ### Ephemeral View
 
@@ -697,7 +697,7 @@ Saga<RestaurantOrderEvent, RestaurantOrderCommand> restaurantOrderSaga() {
 
 </details>
 
-![saga image](.assets/saga.png)
+![saga image](assets/saga.png)
 
 ### Saga extensions and functions
 
@@ -736,19 +736,19 @@ communicating that it is composed out of these two behaviors.
 ```dart
 final actionPublisher = createActionPublisher<
   RestaurantOrderCommand,
-  NoMetaData,
-  NoMetaData
+  NoMetadata,
+  NoMetadata
 >(
   publish: (actions) => actions,
-  publishWithMetaData: (actions) =>
-      actions.map((entry) => (entry.$1, noMetaData)),
+  publishWithMetadata: (actions) =>
+      actions.map((entry) => (entry.$1, noMetadata)),
 );
 
 final manager = createSagaManager<
   RestaurantOrderEvent,
   RestaurantOrderCommand,
-  NoMetaData,
-  NoMetaData
+  NoMetadata,
+  NoMetadata
 >(
   saga: restaurantOrderSaga(),
   actionPublisher: actionPublisher,
@@ -762,16 +762,16 @@ final manager = createSagaManager<
 typedef OrderRestaurantSagaManager = SagaManager<
   RestaurantOrderEvent,
   RestaurantOrderCommand,
-  NoMetaData,
-  NoMetaData
+  NoMetadata,
+  NoMetadata
 >;
 
 OrderRestaurantSagaManager orderRestaurantSagaManager({
   required SagaContract<RestaurantOrderEvent, RestaurantOrderCommand> saga,
   required ActionPublisher<
     RestaurantOrderCommand,
-    NoMetaData,
-    NoMetaData
+    NoMetadata,
+    NoMetadata
   > actionPublisher,
 }) {
   return createSagaManager(
@@ -788,14 +788,14 @@ OrderRestaurantSagaManager orderRestaurantSagaManager({
 The application layer models metadata with generic metadata types instead of
 fixing the public API to `Map<String, Object>`.
 
-- Use `NoMetaData` and `noMetaData` when a flow does not use metadata.
-- Use `MapMetaData` when map-based integration metadata is sufficient.
+- Use `NoMetadata` and `noMetadata` when a flow does not use metadata.
+- Use `MapMetadata` when map-based integration metadata is sufficient.
 - Prefer small typed metadata classes when metadata is part of your domain or
   infrastructure contract.
 
 ```dart
-final class CommandMetaData {
-  const CommandMetaData(this.correlationId);
+final class CommandMetadata {
+  const CommandMetadata(this.correlationId);
 
   final String correlationId;
 }
@@ -837,8 +837,8 @@ The TypeScript implementation can express metadata by intersecting structural
 types. Dart does not have TypeScript-style structural intersections, so this
 port models metadata explicitly with generic metadata parameters.
 
-- Use `NoMetaData` for no metadata.
-- Use `MapMetaData` for dynamic integration metadata.
+- Use `NoMetadata` for no metadata.
+- Use `MapMetadata` for dynamic integration metadata.
 - Use domain-specific metadata classes when the metadata shape should be stable
   and checked by the compiler.
 
@@ -872,7 +872,7 @@ Experimental application exports:
   `EventOrchestratingComputation`, `StateComputation`,
   `StateOrchestratingComputation`, `ViewStateComputation`, and repository
   default mixins.
-- Metadata helpers: `NoMetaData`, `noMetaData`, and `MapMetaData`.
+- Metadata helpers: `NoMetadata`, `noMetadata`, and `MapMetadata`.
 
 Internal implementation classes remain private and are not exported. Files under
 `lib/src` should not be imported directly by package consumers; use
@@ -892,18 +892,17 @@ of the repository and publisher interfaces.
 
 ## Release status
 
-The current package version is `0.1.0-dev`.
+The current package version is `0.1.0-dev.1`.
 
 Release boundary:
 
-- `0.1.0-dev` is an experimental development release.
+- `0.1.0-dev.1` is an experimental development release.
 - Domain APIs are treated as the stable core surface for this release line.
 - Application APIs are public but experimental until the application repository
   boundary and release notes are finalized.
 - The package name remains `fmodel`, with `fmodel.dart`, `domain.dart`, and
   `application.dart` as the public library entrypoints.
-- `publish_to: none` remains in `pubspec.yaml` until the repository is ready for
-  publication.
+- `pubspec.yaml` is configured for publishing through pub.dev.
 
 CI enforces:
 
@@ -937,18 +936,16 @@ import 'package:fmodel/application.dart';
 
 ## Examples
 
-![decider demo implementation](.assets/decider-impl.png)
+![decider demo implementation](assets/decider-impl.png)
 
-![decider demo test](.assets/decider-test.png)
+![decider demo test](assets/decider-test.png)
 
 - Browse the Dart tests in [`test/domain`](test/domain) and
   [`test/application`](test/application).
 - Read the cross-language parity matrix in
-  [`docs/cross-language-parity-matrix.md`](docs/cross-language-parity-matrix.md).
+  [`doc/cross-language-parity-matrix.md`](doc/cross-language-parity-matrix.md).
 - Read the repository shape notes in
-  [`docs/application-repository-shape.md`](docs/application-repository-shape.md).
-- Read the application stability ADR in
-  [`docs/adr/0003-application-api-stability-and-metadata.md`](docs/adr/0003-application-api-stability-and-metadata.md).
+  [`doc/application-repository-shape.md`](doc/application-repository-shape.md).
 
 ### FModel in other languages
 
@@ -975,6 +972,11 @@ for hosting the meetup.
 
 ---
 
-Original project created with love by [Fraktalio](https://fraktalio.com/).
+Original FModel authorship by Ivan Dugalic (gh: @Idugalic) and
+[Fraktalio](https://fraktalio.com/).
 
-Dart port by the Dastan Abdrakhmanov (gh: @dclimber).
+Ephemeral View contribution by Domenic (gh: @DomenicDev).
+
+Dart port by Dastan Abdrakhmanov (gh: @dclimber).
+
+Porting assistance used OpenAI Codex 5.3, 5.4, and 5.5 models.

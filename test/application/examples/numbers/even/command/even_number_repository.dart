@@ -14,8 +14,8 @@ final class EvenNumberEventRepository
         EventRepository<
           EvenNumberCommand?,
           EvenNumberEvent?,
-          NoMetaData,
-          NoMetaData
+          NoMetadata,
+          NoMetadata
         > {
   @override
   Stream<EvenNumberEvent?> fetchEvents(EvenNumberCommand? command) {

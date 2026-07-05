@@ -11,7 +11,7 @@ List<NumberEvent?> _numberEventStorage = <NumberEvent?>[];
 final class NumberEventRepository
     with EventRepositoryDefaults<NumberCommand?, NumberEvent?>
     implements
-        EventRepository<NumberCommand?, NumberEvent?, NoMetaData, NoMetaData> {
+        EventRepository<NumberCommand?, NumberEvent?, NoMetadata, NoMetadata> {
   @override
   Stream<NumberEvent?> fetchEvents(NumberCommand? command) {
     return Stream<NumberEvent?>.fromIterable(_numberEventStorage);

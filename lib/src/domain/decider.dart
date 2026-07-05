@@ -1,26 +1,21 @@
 import './function_types.dart';
 
-/// Decider interface
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Ivan Dugalic (`@idugalic`).
+/// Contract for computing events from commands and evolving state from events.
 abstract interface class DeciderContract<C, S, E> {
+  /// State used when no prior state exists.
   S get initialState;
+
+  /// Computes new events for [command] in the current state.
   Decide<C, S, E> get decide;
+
+  /// Applies an event to a state and returns the next state.
   Evolve<S, E> get evolve;
 }
 
-/// [Decider] represents the main decision-making algorithm.
+/// Decides which events should happen for a command and state.
 ///
-/// It is parameterized by:
-/// - `C`: command type
-/// - `S`: state type
-/// - `E`: event type
-///
-/// The behavior is generic across these types.
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Ivan Dugalic (`@idugalic`).
+/// A decider is the core domain model for command handling: [decide] emits
+/// events and [evolve] folds those events back into state.
 final class Decider<C, S, E> implements DeciderContract<C, S, E> {
   /// Creates a [Decider].
   const Decider({
@@ -29,22 +24,22 @@ final class Decider<C, S, E> implements DeciderContract<C, S, E> {
     required this.initialState,
   });
 
-  /// A function that takes command/state and emits events.
+  /// Function that emits events for a command and current state.
   @override
   final Decide<C, S, E> decide;
 
-  /// A pure function that applies an event to state.
+  /// Pure function that applies an event to a state.
   @override
   final Evolve<S, E> evolve;
 
-  /// Initial state.
+  /// State used before any events have been applied.
   @override
   final S initialState;
 }
 
 /// Mapping operations for [Decider].
 extension DeciderMapExt<C, S, E> on Decider<C, S, E> {
-  /// Left-map over command (`C`).
+  /// Adapts this decider to accept another command type.
   ///
   /// Transforms a new command type `Cn` into this decider's command type `C`.
   Decider<Cn, S, E> mapLeftOnCommand<Cn>(C Function(Cn) f) {
@@ -55,7 +50,7 @@ extension DeciderMapExt<C, S, E> on Decider<C, S, E> {
     );
   }
 
-  /// Di-map over events.
+  /// Adapts this decider's event type in both directions.
   ///
   /// - `fl`: transforms incoming event `En` to `E` for [evolve]
   /// - `fr`: transforms emitted event `E` to `En` for [decide]
@@ -74,7 +69,7 @@ extension DeciderMapExt<C, S, E> on Decider<C, S, E> {
     );
   }
 
-  /// Di-map over state.
+  /// Adapts this decider's state type in both directions.
   ///
   /// - `fl`: transforms incoming state `Sn` to `S`
   /// - `fr`: transforms resulting state `S` to `Sn`

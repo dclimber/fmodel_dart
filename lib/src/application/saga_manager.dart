@@ -2,10 +2,11 @@ import 'action_publisher.dart';
 import '../domain/function_types.dart';
 import '../domain/saga.dart';
 
-/// Stateless process orchestrator.
+/// Coordinates saga reactions and action publishing.
 ///
-/// It reacts on action results of type `AR` and produces new actions `A`,
-/// optionally propagating metadata through the publishing boundary.
+/// A saga manager computes actions from action results, then delegates
+/// publishing to an [ActionPublisher]. Metadata-aware methods preserve metadata
+/// across that boundary.
 ///
 /// - `AR`: action result type
 /// - `A`: action type
@@ -13,20 +14,20 @@ import '../domain/saga.dart';
 /// - `AM`: action metadata type
 abstract interface class SagaManager<AR, A, ARM, AM>
     implements SagaContract<AR, A>, ActionPublisher<A, ARM, AM> {
-  /// Computes new actions for [actionResult].
+  /// Computes actions for [actionResult] without publishing them.
   Stream<A> computeNewActions(AR actionResult);
 
   /// Computes and publishes actions for [actionResult].
   Stream<A> handle(AR actionResult);
 
-  /// Computes and publishes actions for [actionResult] with [metaData].
-  Stream<(A, AM)> handleWithMetaData(AR actionResult, ARM metaData);
+  /// Computes and publishes actions for [actionResult] with [metadata].
+  Stream<(A, AM)> handleWithMetadata(AR actionResult, ARM metadata);
 
   /// Computes and publishes actions for all [actionResults].
   Stream<A> handleAll(Stream<AR> actionResults);
 
-  /// Computes and publishes actions for all [actionResults] with metadata.
-  Stream<(A, AM)> handleAllWithMetaData(Stream<(AR, ARM)> actionResults);
+  /// Computes and publishes actions for all metadata-bearing [actionResults].
+  Stream<(A, AM)> handleAllWithMetadata(Stream<(AR, ARM)> actionResults);
 }
 
 final class _SagaManager<AR, A, ARM, AM>
@@ -47,8 +48,8 @@ final class _SagaManager<AR, A, ARM, AM>
   Stream<A> publish(Stream<A> actions) => _actionPublisher.publish(actions);
 
   @override
-  Stream<(A, AM)> publishWithMetaData(Stream<(A, ARM)> actions) =>
-      _actionPublisher.publishWithMetaData(actions);
+  Stream<(A, AM)> publishWithMetadata(Stream<(A, ARM)> actions) =>
+      _actionPublisher.publishWithMetadata(actions);
 
   @override
   Stream<A> computeNewActions(AR actionResult) => react(actionResult);
@@ -57,11 +58,11 @@ final class _SagaManager<AR, A, ARM, AM>
   Stream<A> handle(AR actionResult) => publish(computeNewActions(actionResult));
 
   @override
-  Stream<(A, AM)> handleWithMetaData(AR actionResult, ARM metaData) {
-    final actionsWithMetaData = computeNewActions(
+  Stream<(A, AM)> handleWithMetadata(AR actionResult, ARM metadata) {
+    final actionsWithMetadata = computeNewActions(
       actionResult,
-    ).map((action) => (action, metaData));
-    return publishWithMetaData(actionsWithMetaData);
+    ).map((action) => (action, metadata));
+    return publishWithMetadata(actionsWithMetadata);
   }
 
   @override
@@ -69,16 +70,16 @@ final class _SagaManager<AR, A, ARM, AM>
       actionResults.asyncExpand(handle);
 
   @override
-  Stream<(A, AM)> handleAllWithMetaData(Stream<(AR, ARM)> actionResults) =>
+  Stream<(A, AM)> handleAllWithMetadata(Stream<(AR, ARM)> actionResults) =>
       actionResults.asyncExpand(
-        (actionResultAndMetaData) => handleWithMetaData(
-          actionResultAndMetaData.$1,
-          actionResultAndMetaData.$2,
+        (actionResultAndMetadata) => handleWithMetadata(
+          actionResultAndMetadata.$1,
+          actionResultAndMetadata.$2,
         ),
       );
 }
 
-/// Saga manager constructor-like function.
+/// Creates a [SagaManager] from a [saga] and [actionPublisher].
 SagaManager<AR, A, ARM, AM> createSagaManager<AR, A, ARM, AM>({
   required SagaContract<AR, A> saga,
   required ActionPublisher<A, ARM, AM> actionPublisher,

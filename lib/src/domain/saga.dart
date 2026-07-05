@@ -1,59 +1,44 @@
 import './function_types.dart';
 
-/// An interface of the [Saga].
-///
-/// - `AR`: Action Result type
-/// - `A`: Action type
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Ivan Dugalic (`@idugalic`).
+/// Contract for reacting to action results with follow-up actions.
 abstract interface class SagaContract<AR, A> {
+  /// Emits follow-up actions for an action result.
   React<AR, A> get react;
 }
 
-/// Saga DSL - a convenient builder-style constructor for [Saga].
+/// Creates a [Saga] from a reaction function.
 ///
-/// - `AR`: action result type
-/// - `A`: action type
+/// This helper keeps call sites concise when a named [Saga] constructor would
+/// add noise.
 ///
-/// Kotlin parity note:
-/// Kotlin models this as `ISaga<in AR, out A>`. Dart generic parameters are
-/// invariant, so variance is represented by usage patterns instead.
-///
-/// Example:
 /// ```dart
 /// final mySaga = saga<NumberEvent, NumberCommand>((numberEvent) async* {
-///   // emit commands/actions based on event/action-result
+///   // Emit commands based on an event.
 /// });
 /// ```
 Saga<AR, A> saga<AR, A>(React<AR, A> react) => Saga(react: react);
 
-/// [Saga] is a datatype that represents a central point of control deciding
-/// what to execute next (`A`).
+/// Reacts to action results by emitting follow-up actions.
 ///
-/// It maps action results (`AR`, usually events) into next actions (`A`,
-/// usually commands).
-///
-/// Saga does not maintain state.
-///
-/// Ported to Dart by GitHub user `@dclimber`, based on the original Kotlin
-/// design by Ivan Dugalic (`@idugalic`).
+/// A saga is stateless. It maps action results, often events, into next
+/// actions, often commands.
 final class Saga<AR, A> implements SagaContract<AR, A> {
+  /// Creates a [Saga].
   const Saga({required this.react});
 
-  /// A function that reacts to an action result and emits follow-up actions.
+  /// Function that emits follow-up actions for an action result.
   @override
   final React<AR, A> react;
 }
 
 /// Mapping operations for [Saga].
 extension SagaMapExt<AR, A> on Saga<AR, A> {
-  /// Left-map on AR/ActionResult parameter (contravariant).
+  /// Adapts this saga to accept another action-result type.
   Saga<ARn, A> mapLeftOnActionResult<ARn>(AR Function(ARn) f) {
     return Saga<ARn, A>(react: (actionResult) => react(f(actionResult)));
   }
 
-  /// Right-map on A/Action parameter (covariant).
+  /// Adapts this saga to emit another action type.
   Saga<AR, An> mapOnAction<An>(An Function(A) f) {
     return Saga<AR, An>(
       react: (actionResult) async* {

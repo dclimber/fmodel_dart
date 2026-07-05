@@ -3,20 +3,14 @@ import '../domain/function_types.dart';
 import '../domain/view.dart';
 import 'function_types.dart';
 
-/// [EphemeralView] uses or delegates to a view, via
-/// [ViewStateComputation]`<S, E>`, to handle events of type `E` without
-/// maintaining a state of projection(s).
+/// Handles queries by folding fetched events into transient state.
 ///
 /// [EphemeralView] extends [ViewStateComputation] and
-/// [EphemeralViewRepository], clearly communicating that it is composed of
-/// these two behaviors.
+/// [EphemeralViewRepository].
 ///
-/// - `S`: Ephemeral View state of type `S`
-/// - `E`: Events of type `E` that are handled by the Ephemeral View
-/// - `Q`: Query of type `Q`
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Domenic Cassisi.
+/// - `S`: ephemeral view state type
+/// - `E`: event type
+/// - `Q`: query type
 abstract interface class EphemeralView<S, E, Q>
     implements ViewStateComputation<S, E>, EphemeralViewRepository<E, Q> {
   /// Handles [query] by fetching events and folding them into current state.
@@ -52,23 +46,7 @@ final class _EphemeralView<S, E, Q>
   }
 }
 
-/// Ephemeral View constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
-///
-/// - `S`: Ephemeral View state of type `S`
-/// - `E`: Events of type `E` that are used internally to build or fold new
-///   state
-/// - `Q`: Identifier of type `Q`
-/// - `view`: a view component of type [View]`<S, E>`
-/// - `ephemeralViewRepository`: interface for fetching events for `Q`;
-///   dependency by delegation
-///
-/// Returns an object of type [EphemeralView]`<S, E, Q>`.
-///
-/// Ported to Dart by github user `@dclimber`, based on the original Kotlin
-/// design by Domenic Cassisi.
+/// Creates an ephemeral view from a view and event-fetching repository.
 EphemeralView<S, E, Q> createEphemeralView<S, E, Q>({
   required View<S, E> view,
   required EphemeralViewRepository<E, Q> ephemeralViewRepository,

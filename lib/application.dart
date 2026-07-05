@@ -9,7 +9,7 @@ export 'src/application/action_publisher.dart'
     show
         ActionPublisher,
         PublishActions,
-        PublishActionsWithMetaData,
+        PublishActionsWithMetadata,
         createActionPublisher;
 export 'src/application/ephemeral_view.dart'
     show EphemeralView, createEphemeralView;
@@ -47,7 +47,7 @@ export 'src/application/materialized_view.dart'
         createMaterializedLockingDeduplicationView,
         createMaterializedLockingView,
         createMaterializedView;
-export 'src/application/metadata.dart' show MapMetaData, NoMetaData, noMetaData;
+export 'src/application/metadata.dart' show MapMetadata, NoMetadata, noMetadata;
 export 'src/application/saga_manager.dart' show SagaManager, createSagaManager;
 export 'src/application/state_repository.dart'
     show

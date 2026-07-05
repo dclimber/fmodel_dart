@@ -1,11 +1,11 @@
 /// Marker metadata type for APIs that do not use metadata.
-final class NoMetaData {
+final class NoMetadata {
   /// Creates empty metadata.
-  const NoMetaData();
+  const NoMetadata();
 }
 
 /// Empty metadata value for APIs that do not use metadata.
-const noMetaData = NoMetaData();
+const noMetadata = NoMetadata();
 
 /// Convenience metadata type for map-based integrations.
-typedef MapMetaData = Map<String, Object>;
+typedef MapMetadata = Map<String, Object>;

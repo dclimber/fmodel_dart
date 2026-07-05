@@ -1,4 +1,4 @@
-import 'package:fmodel/src/domain/decider.dart';
+import 'package:fmodel/domain.dart';
 import 'package:test/test.dart';
 
 extension DeciderTestDsl<C, S, E> on Decider<C, S, E> {

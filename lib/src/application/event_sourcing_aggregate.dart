@@ -4,7 +4,7 @@ import '../domain/decider.dart';
 import '../domain/function_types.dart';
 import '../domain/saga.dart';
 
-/// Formalizes the `Event Computation` algorithm for event-sourced systems.
+/// Computes new events from prior events and a command.
 ///
 /// It uses a [Decider] to handle commands based on the current event stream
 /// and produce new events.
@@ -12,9 +12,6 @@ import '../domain/saga.dart';
 /// - `C`: command type
 /// - `S`: state type
 /// - `E`: event type
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
 mixin EventComputation<C, S, E> implements DeciderContract<C, S, E> {
   /// Computes new events for [command] from the current [events] stream.
   ///
@@ -31,7 +28,7 @@ mixin EventComputation<C, S, E> implements DeciderContract<C, S, E> {
   }
 }
 
-/// Formalizes the `Orchestrating Event Computation` algorithm.
+/// Computes events and recursively handles saga-produced commands.
 ///
 /// It uses a [Decider] and a [Saga] to handle commands based on the current
 /// event stream and produce new events. The saga reacts to newly emitted events
@@ -41,9 +38,6 @@ mixin EventComputation<C, S, E> implements DeciderContract<C, S, E> {
 /// - `C`: command type
 /// - `S`: state type
 /// - `E`: event type
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
 mixin EventOrchestratingComputation<C, S, E>
     implements EventComputation<C, S, E>, SagaContract<E, C> {
   @override
@@ -101,7 +95,7 @@ mixin EventOrchestratingComputation<C, S, E>
   }
 }
 
-/// Event sourcing aggregate.
+/// Handles commands by loading, computing, and saving events.
 ///
 /// Uses or delegates to a [Decider] and an [EventRepository] to handle
 /// commands and produce events.
@@ -111,15 +105,11 @@ mixin EventOrchestratingComputation<C, S, E>
 /// 2. reconstructs state and computes new events via [computeNewEvents]
 /// 3. stores the new events via [save]
 ///
-/// [EventSourcingAggregate] combines [EventComputation] and [EventRepository],
-/// clearly communicating that it is composed of these two behaviors.
+/// [EventSourcingAggregate] combines [EventComputation] and [EventRepository].
 ///
 /// - `C`: command type
 /// - `S`: aggregate state type
 /// - `E`: event type
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
 abstract interface class EventSourcingAggregate<C, S, E, CM, EM>
     implements EventRepository<C, E, CM, EM>, DeciderContract<C, S, E> {
   /// Computes new events for [command] from the current [events] stream.
@@ -130,20 +120,19 @@ abstract interface class EventSourcingAggregate<C, S, E, CM, EM>
   Stream<E> handle(C command);
 }
 
-/// Orchestrating event sourcing aggregate.
+/// Handles commands and recursively persists saga-produced follow-up events.
 ///
 /// Uses or delegates to a [Decider], a [Saga], and an [EventRepository] to
 /// handle commands and produce events.
 ///
 /// [EventSourcingOrchestratingAggregate] combines
-/// [EventOrchestratingComputation] and [EventRepository], clearly
-/// communicating that it is composed of these two behaviors.
+/// [EventOrchestratingComputation] and [EventRepository].
 abstract interface class EventSourcingOrchestratingAggregate<C, S, E, CM, EM>
     implements
         EventSourcingAggregate<C, S, E, CM, EM>,
         EventOrchestratingComputation<C, S, E> {}
 
-/// Locking event sourcing aggregate.
+/// Handles commands with optimistic locking over an event stream.
 ///
 /// Uses or delegates to a [Decider] and an [EventLockingRepository] to handle
 /// commands and produce events.
@@ -158,16 +147,12 @@ abstract interface class EventSourcingOrchestratingAggregate<C, S, E, CM, EM>
 /// append new events only if that version has not changed in storage.
 ///
 /// [EventSourcingLockingAggregate] combines [EventComputation] and
-/// [EventLockingRepository], clearly communicating that it is composed of
-/// these two behaviors.
+/// [EventLockingRepository].
 ///
 /// - `C`: command type
 /// - `S`: aggregate state type
 /// - `E`: event type
 /// - `V`: version type
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
 abstract interface class EventSourcingLockingAggregate<C, S, E, V, CM, EM>
     implements
         EventComputation<C, S, E>,
@@ -177,7 +162,7 @@ abstract interface class EventSourcingLockingAggregate<C, S, E, V, CM, EM>
   Stream<(E, V)> handleOptimistically(C command);
 }
 
-/// Locking orchestrating event sourcing aggregate.
+/// Handles orchestrated commands with optimistic event-stream locking.
 ///
 /// Uses or delegates to a [Decider], a [Saga], and an
 /// [EventLockingRepository] to handle commands and produce events with
@@ -194,21 +179,7 @@ abstract interface class EventSourcingLockingOrchestratingAggregate<
         EventSourcingLockingAggregate<C, S, E, V, CM, EM>,
         EventOrchestratingComputation<C, S, E> {}
 
-/// Event sourcing aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
-///
-/// - `C`: command type
-/// - `S`: aggregate state type
-/// - `E`: event type
-/// - `decider`: decider component of type [Decider]`<C, S, E>`
-/// - `eventRepository`: event repository of type [EventRepository]`<C, E>`
-///
-/// Returns an object of type [EventSourcingAggregate]`<C, S, E>`.
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
+/// Creates an [EventSourcingAggregate] from a decider and event repository.
 EventSourcingAggregate<C, S, E, CM, EM>
 createEventSourcingAggregate<C, S, E, CM, EM>({
   required DeciderContract<C, S, E> decider,
@@ -220,10 +191,7 @@ createEventSourcingAggregate<C, S, E, CM, EM>({
   );
 }
 
-/// Orchestrating event sourcing aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
+/// Creates an orchestrating event-sourcing aggregate.
 EventSourcingOrchestratingAggregate<C, S, E, CM, EM>
 createEventSourcingOrchestratingAggregate<C, S, E, CM, EM>({
   required DeciderContract<C, S, E> decider,
@@ -262,15 +230,15 @@ final class _EventSourcingAggregate<C, S, E, CM, EM>
   Stream<E> fetchEvents(C command) => _eventRepository.fetchEvents(command);
 
   @override
-  Stream<(E, EM)> fetchEventsWithMetaData(C command) =>
-      _eventRepository.fetchEventsWithMetaData(command);
+  Stream<(E, EM)> fetchEventsWithMetadata(C command) =>
+      _eventRepository.fetchEventsWithMetadata(command);
 
   @override
   Stream<E> save(Stream<E> events) => _eventRepository.save(events);
 
   @override
-  Stream<(E, EM)> saveWithMetaData(Stream<E> events, CM metaData) =>
-      _eventRepository.saveWithMetaData(events, metaData);
+  Stream<(E, EM)> saveWithMetadata(Stream<E> events, CM metadata) =>
+      _eventRepository.saveWithMetadata(events, metadata);
 
   @override
   Stream<E> handle(C command) {
@@ -311,15 +279,15 @@ final class _EventSourcingOrchestratingAggregate<C, S, E, CM, EM>
   Stream<E> fetchEvents(C command) => _eventRepository.fetchEvents(command);
 
   @override
-  Stream<(E, EM)> fetchEventsWithMetaData(C command) =>
-      _eventRepository.fetchEventsWithMetaData(command);
+  Stream<(E, EM)> fetchEventsWithMetadata(C command) =>
+      _eventRepository.fetchEventsWithMetadata(command);
 
   @override
   Stream<E> save(Stream<E> events) => _eventRepository.save(events);
 
   @override
-  Stream<(E, EM)> saveWithMetaData(Stream<E> events, CM metaData) =>
-      _eventRepository.saveWithMetaData(events, metaData);
+  Stream<(E, EM)> saveWithMetadata(Stream<E> events, CM metadata) =>
+      _eventRepository.saveWithMetadata(events, metadata);
 
   @override
   Stream<E> handle(C command) {
@@ -333,23 +301,7 @@ final class _EventSourcingOrchestratingAggregate<C, S, E, CM, EM>
   }
 }
 
-/// Locking event sourcing aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
-///
-/// - `C`: command type
-/// - `S`: aggregate state type
-/// - `E`: event type
-/// - `V`: version type
-/// - `decider`: decider component of type [DeciderContract]`<C, S, E>`
-/// - `eventRepository`: locking event repository of type
-///   [EventLockingRepository]`<C, E, V>`
-///
-/// Returns an object of type [EventSourcingLockingAggregate]`<C, S, E, V>`.
-///
-/// Original author: Ivan Dugalic (`@idugalic`)
-/// Ported to Dart by github user `@dclimber`.
+/// Creates a locking event-sourcing aggregate.
 EventSourcingLockingAggregate<C, S, E, V, CM, EM>
 createEventSourcingLockingAggregate<C, S, E, V, CM, EM>({
   required DeciderContract<C, S, E> decider,
@@ -361,10 +313,7 @@ createEventSourcingLockingAggregate<C, S, E, V, CM, EM>({
   );
 }
 
-/// Locking orchestrating event sourcing aggregate constructor-like function.
-///
-/// The Delegation pattern has proven to be a good alternative to
-/// implementation inheritance, and Dart supports it cleanly with composition.
+/// Creates a locking orchestrating event-sourcing aggregate.
 EventSourcingLockingOrchestratingAggregate<C, S, E, V, CM, EM>
 createEventSourcingLockingOrchestratingAggregate<C, S, E, V, CM, EM>({
   required DeciderContract<C, S, E> decider,
@@ -404,8 +353,8 @@ final class _EventSourcingLockingAggregate<C, S, E, V, CM, EM>
       _eventRepository.fetchEvents(command);
 
   @override
-  Stream<(E, V, EM)> fetchEventsWithMetaData(C command) =>
-      _eventRepository.fetchEventsWithMetaData(command);
+  Stream<(E, V, EM)> fetchEventsWithMetadata(C command) =>
+      _eventRepository.fetchEventsWithMetadata(command);
 
   @override
   LatestVersionProvider<E, V> get latestVersionProvider =>
@@ -418,14 +367,14 @@ final class _EventSourcingLockingAggregate<C, S, E, V, CM, EM>
   ) => _eventRepository.save(events, latestVersionProvider);
 
   @override
-  Stream<(E, V, EM)> saveWithMetaData(
+  Stream<(E, V, EM)> saveWithMetadata(
     Stream<E> events,
     LatestVersionProvider<E, V> latestVersionProvider,
-    CM metaData,
-  ) => _eventRepository.saveWithMetaData(
+    CM metadata,
+  ) => _eventRepository.saveWithMetadata(
     events,
     latestVersionProvider,
-    metaData,
+    metadata,
   );
 
   @override
@@ -433,14 +382,14 @@ final class _EventSourcingLockingAggregate<C, S, E, V, CM, EM>
       _eventRepository.saveAtVersion(events, latestVersion);
 
   @override
-  Stream<(E, V, EM)> saveAtVersionWithMetaData(
+  Stream<(E, V, EM)> saveAtVersionWithMetadata(
     Stream<E> events,
     V? latestVersion,
-    CM metaData,
-  ) => _eventRepository.saveAtVersionWithMetaData(
+    CM metadata,
+  ) => _eventRepository.saveAtVersionWithMetadata(
     events,
     latestVersion,
-    metaData,
+    metadata,
   );
 
   @override
@@ -493,8 +442,8 @@ final class _EventSourcingLockingOrchestratingAggregate<C, S, E, V, CM, EM>
       _eventRepository.fetchEvents(command);
 
   @override
-  Stream<(E, V, EM)> fetchEventsWithMetaData(C command) =>
-      _eventRepository.fetchEventsWithMetaData(command);
+  Stream<(E, V, EM)> fetchEventsWithMetadata(C command) =>
+      _eventRepository.fetchEventsWithMetadata(command);
 
   @override
   LatestVersionProvider<E, V> get latestVersionProvider =>
@@ -507,14 +456,14 @@ final class _EventSourcingLockingOrchestratingAggregate<C, S, E, V, CM, EM>
   ) => _eventRepository.save(events, latestVersionProvider);
 
   @override
-  Stream<(E, V, EM)> saveWithMetaData(
+  Stream<(E, V, EM)> saveWithMetadata(
     Stream<E> events,
     LatestVersionProvider<E, V> latestVersionProvider,
-    CM metaData,
-  ) => _eventRepository.saveWithMetaData(
+    CM metadata,
+  ) => _eventRepository.saveWithMetadata(
     events,
     latestVersionProvider,
-    metaData,
+    metadata,
   );
 
   @override
@@ -522,14 +471,14 @@ final class _EventSourcingLockingOrchestratingAggregate<C, S, E, V, CM, EM>
       _eventRepository.saveAtVersion(events, latestVersion);
 
   @override
-  Stream<(E, V, EM)> saveAtVersionWithMetaData(
+  Stream<(E, V, EM)> saveAtVersionWithMetadata(
     Stream<E> events,
     V? latestVersion,
-    CM metaData,
-  ) => _eventRepository.saveAtVersionWithMetaData(
+    CM metadata,
+  ) => _eventRepository.saveAtVersionWithMetadata(
     events,
     latestVersion,
-    metaData,
+    metadata,
   );
 
   @override
