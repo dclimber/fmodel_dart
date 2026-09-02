@@ -911,6 +911,16 @@ CI enforces:
 - `dart analyze`
 - `dart test`
 
+## Publishing releases
+
+Pushing a version tag such as `0.1.0` runs the release workflow after the
+verification gate and publishes to pub.dev through GitHub Actions OIDC.
+
+Before the first automated release, configure pub.dev's Automated publishing
+for the `dclimber/fmodel_dart` repository with the tag pattern `{{version}}`.
+This authorizes only a workflow triggered by the matching version tag to
+publish the package.
+
 ## Start using the library
 
 Add the package to a Dart project:
