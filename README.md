@@ -913,7 +913,7 @@ CI enforces:
 
 ## Publishing releases
 
-Pushing a version tag such as `0.1.0` runs the release workflow after the
+Pushing a version tag such as `v0.1.0` runs the release workflow after the
 verification gate and publishes to pub.dev through GitHub Actions OIDC.
 
 Before the first automated release, configure pub.dev's Automated publishing
