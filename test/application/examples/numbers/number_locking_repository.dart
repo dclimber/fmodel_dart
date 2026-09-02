@@ -51,7 +51,8 @@ final class NumberLockingEventRepository
   ) async* {
     final storedLatestVersion = _numberEventStorage.lastOrNull?.$2;
     if (latestVersion != storedLatestVersion) {
-      final message = 'Expected event version $latestVersion, but found '
+      final message =
+          'Expected event version $latestVersion, but found '
           '$storedLatestVersion.';
       throw StateError(message);
     }

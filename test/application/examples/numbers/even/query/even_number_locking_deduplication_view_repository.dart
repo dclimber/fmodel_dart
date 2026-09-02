@@ -37,7 +37,8 @@ final class EvenNumberLockingDeduplicationViewRepository
   ) async {
     final storedStateVersion = _evenNumberStateStorage.$2;
     if (currentStateVersion != storedStateVersion) {
-      final message = 'Expected state version $currentStateVersion, but found '
+      final message =
+          'Expected state version $currentStateVersion, but found '
           '$storedStateVersion.';
       throw StateError(message);
     }

@@ -47,8 +47,8 @@ void main() {
   });
 
   group("Combined Saga tests:", () {
-    final combinedSaga =
-        evenSaga.combine<
+    final combinedSaga = evenSaga
+        .combine<
           OddNumberEvent,
           EvenNumberCommand,
           NumberEvent?,
