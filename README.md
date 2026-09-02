@@ -16,14 +16,13 @@ Sourcing and CQRS.
   dependencies beyond Dart.
 - The `application` library orchestrates the execution of the logic by loading
   state, executing `domain` components, and storing new state. It is currently
-  experimental while the Dart port is aligned with the Kotlin semantics and the
-  TypeScript public API shape.
+  aligned with the Kotlin semantics and the TypeScript public API shape.
 
 The library is non-intrusive. You can use only the `domain` primitives and model
 the orchestration yourself, or use the `application` layer when its repository
 contracts match your needs.
 
-![event-modeling](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/event-modeling.png)
+![event-modeling](./.assets/event-modeling.png)
 
 ## Table of Contents
 
@@ -125,7 +124,7 @@ three generic parameters:
 - `decide: (C, S) -> Stream<E>`
 - `evolve: (S, E) -> S`
 
-![event sourced vs state stored](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/es-ss-system.png)
+![event sourced vs state stored](./.assets/es-ss-system.png)
 
 There is more to it. You can switch from one system type to another, or have
 both flavors included within your system landscape.
@@ -177,7 +176,7 @@ final class Decider<C, S, E> implements DeciderContract<C, S, E> {
 `Decider` is the most important datatype, but it is not the only one. There are
 others:
 
-![onion architecture image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/onion.png)
+![onion architecture image](./.assets/onion.png)
 
 ## Decider
 
@@ -322,7 +321,7 @@ restaurantOrderDecider() {
 
 </details>
 
-![decider image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/decider.png)
+![decider image](./.assets/decider.png)
 
 ### Decider extensions and functions
 
@@ -360,7 +359,7 @@ the aggregate fetches the current event stream via `EventRepository.fetchEvents`
 delegates the command to the decider, and stores the new events via
 `EventRepository.save`.
 
-![event sourced aggregate](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/es-aggregate.png)
+![event sourced aggregate](./.assets/es-aggregate.png)
 
 `EventSourcingAggregate` extends `DeciderContract` and `EventRepository`,
 clearly communicating that it is composed out of these two behaviors.
@@ -422,7 +421,7 @@ produce new state. It belongs to the Application layer. To handle a command,
 the aggregate fetches current state via `StateRepository.fetchState`, delegates
 the command to the decider, and stores the new state via `StateRepository.save`.
 
-![state stored aggregate](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/ss-aggregate.png)
+![state stored aggregate](./.assets/ss-aggregate.png)
 
 `StateStoredAggregate` extends `StateComputation` and `StateRepository`, clearly
 communicating that it is composed out of these two behaviors.
@@ -477,7 +476,7 @@ RestaurantOrderStateStoredAggregate restaurantOrderStateStoredAggregate({
 The logic is orchestrated on the application layer. The components and functions
 are composed in different ways to support a variety of requirements.
 
-![aggregates-application-layer](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/aggregates.png)
+![aggregates-application-layer](./.assets/aggregates.png)
 
 ## View
 
@@ -550,7 +549,7 @@ View<RestaurantOrderViewState?, RestaurantOrderEvent> restaurantOrderView() {
 
 </details>
 
-![view image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/view.png)
+![view image](./.assets/view.png)
 
 ### View extensions and functions
 
@@ -627,7 +626,7 @@ RestaurantOrderMaterializedView restaurantOrderMaterializedView({
 The logic is orchestrated on the application layer. The components and functions
 are composed in different ways to support a variety of requirements.
 
-![materialized-views-application-layer](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/mviews.png)
+![materialized-views-application-layer](./.assets/mviews.png)
 
 ### Ephemeral View
 
@@ -697,7 +696,7 @@ Saga<RestaurantOrderEvent, RestaurantOrderCommand> restaurantOrderSaga() {
 
 </details>
 
-![saga image](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/saga.png)
+![saga image](./.assets/saga.png)
 
 ### Saga extensions and functions
 
@@ -812,8 +811,8 @@ must be tracked:
 
 - `MaterializedLockingDeduplicationView`
 
-The application API is intentionally still marked experimental until the
-remaining release-readiness work is complete.
+The application API is stable in `0.1.0`. Repository implementations must make
+their version checks and writes atomic when used with locking variants.
 
 ## Migration notes
 
@@ -844,8 +843,8 @@ port models metadata explicitly with generic metadata parameters.
 
 ## Public API map
 
-`package:fmodel/fmodel.dart` exports the stable domain library and the
-experimental application library.
+`package:fmodel/fmodel.dart` exports the stable domain and application
+libraries.
 
 Stable domain exports:
 
@@ -854,7 +853,7 @@ Stable domain exports:
 - `View`, `ViewContract`, and view composition helpers.
 - `Saga`, `SagaContract`, `saga`, and saga composition helpers.
 
-Experimental application exports:
+Application exports:
 
 - Aggregates: `EventSourcingAggregate`, `EventSourcingOrchestratingAggregate`,
   `EventSourcingLockingAggregate`,
@@ -892,14 +891,16 @@ of the repository and publisher interfaces.
 
 ## Release status
 
-The current package version is `0.1.0-dev.1`.
+The current package version is `0.1.0`.
 
 Release boundary:
 
-- `0.1.0-dev.1` is an experimental development release.
-- Domain APIs are treated as the stable core surface for this release line.
-- Application APIs are public but experimental until the application repository
-  boundary and release notes are finalized.
+- `0.1.0` establishes the stable public API for both domain and application
+  libraries. Future breaking changes require a new major version.
+- Repository interfaces define orchestration contracts only. Applications must
+  provide atomic persistence, messaging, and transport adapters.
+- Locking repository implementations must reject writes whose expected version
+  does not match the currently stored version.
 - The package name remains `fmodel`, with `fmodel.dart`, `domain.dart`, and
   `application.dart` as the public library entrypoints.
 - `pubspec.yaml` is configured for publishing through pub.dev.
@@ -912,13 +913,12 @@ CI enforces:
 
 ## Start using the library
 
-Add the package to a Dart project. While this port is unpublished, use a path or
-Git dependency.
+Add the package to a Dart project:
 
 ```yaml
 dependencies:
   fmodel:
-    path: ../fmodel-dart
+    ^0.1.0
 ```
 
 Import the whole package:
@@ -936,9 +936,9 @@ import 'package:fmodel/application.dart';
 
 ## Examples
 
-![decider demo implementation](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/decider-impl.png)
+![decider demo implementation](./.assets/decider-impl.png)
 
-![decider demo test](https://github.com/dclimber/fmodel_dart/blob/0.1.0-dev.1/.assets/decider-test.png)
+![decider demo test](./.assets/decider-test.png)
 
 - Browse the Dart tests in [`test/domain`](test/domain) and
   [`test/application`](test/application).

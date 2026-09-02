@@ -60,6 +60,7 @@ extension ViewDimapOnStateExt<S, E> on View<S, E> {
 ///
 /// Works when both event types can be upcast to shared supertype [ESuper].
 final class ViewCombineExt<S, E, SSuper, ESuper> {
+  /// Creates combination operations for [View] instances.
   const ViewCombineExt(this._left);
 
   final View<S, E> _left;

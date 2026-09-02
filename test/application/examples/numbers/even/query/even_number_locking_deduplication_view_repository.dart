@@ -35,17 +35,20 @@ final class EvenNumberLockingDeduplicationViewRepository
     int eventVersion,
     int? currentStateVersion,
   ) async {
+    final storedStateVersion = _evenNumberStateStorage.$2;
+    if (currentStateVersion != storedStateVersion) {
+      final message = 'Expected state version $currentStateVersion, but found '
+          '$storedStateVersion.';
+      throw StateError(message);
+    }
+
     EvenNumberState newState;
-    var version = 0;
     if (state != null) {
       newState = state;
     } else {
       newState = EvenNumberState(StateDescription("0"), NumberValue(0));
     }
-    if (currentStateVersion != null) {
-      version = currentStateVersion;
-    }
-    if (eventVersion != (version + 1)) {
+    if (eventVersion != (storedStateVersion + 1)) {
       throw Exception("Duplicate event!");
     }
     if (currentStateVersion != null) {

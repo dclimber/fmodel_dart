@@ -1,7 +1,8 @@
 /// Stable functional domain modeling primitives.
 ///
-/// Exports the core [Decider], [Saga], and [View] types and their composition
-/// helpers.
+/// Exports the core decider, saga, and view types.
+///
+/// It also exports their composition helpers.
 library;
 
 export 'src/domain/decider.dart'

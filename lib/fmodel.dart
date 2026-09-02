@@ -1,6 +1,6 @@
 /// Functional domain modeling primitives for Dart.
 ///
-/// Exports the stable domain library and the experimental application library.
+/// Exports the domain and application libraries.
 library;
 
 export 'application.dart';

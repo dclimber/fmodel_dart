@@ -5,7 +5,7 @@ abstract interface class DeciderContract<C, S, E> {
   /// State used when no prior state exists.
   S get initialState;
 
-  /// Computes new events for [command] in the current state.
+  /// Computes new events for a command in the current state.
   Decide<C, S, E> get decide;
 
   /// Applies an event to a state and returns the next state.

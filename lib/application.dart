@@ -1,8 +1,7 @@
-/// Experimental application-layer orchestration APIs.
+/// Application-layer orchestration APIs.
 ///
 /// Exports aggregate, view, repository, metadata, action publishing, and saga
-/// manager contracts. This surface is public for the current port, but remains
-/// experimental until the application API is release-stabilized.
+/// manager contracts.
 library;
 
 export 'src/application/action_publisher.dart'

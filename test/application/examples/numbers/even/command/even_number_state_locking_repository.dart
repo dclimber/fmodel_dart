@@ -32,7 +32,13 @@ final class EvenNumberLockingStateRepository
     EvenNumberState state,
     int? currentStateVersion,
   ) async {
-    // TODO: Compare the versions and throw an exception if they don't match.
+    final storedStateVersion = _evenNumberStateStorage.$2;
+    if (currentStateVersion != storedStateVersion) {
+      final message = 'Expected state version $currentStateVersion, but found '
+          '$storedStateVersion.';
+      throw StateError(message);
+    }
+
     if (currentStateVersion != null) {
       _evenNumberStateStorage = (state, currentStateVersion + 1);
     } else {

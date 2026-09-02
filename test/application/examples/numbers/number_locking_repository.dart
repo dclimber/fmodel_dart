@@ -49,6 +49,13 @@ final class NumberLockingEventRepository
     Stream<NumberEvent?> events,
     int? latestVersion,
   ) async* {
+    final storedLatestVersion = _numberEventStorage.lastOrNull?.$2;
+    if (latestVersion != storedLatestVersion) {
+      final message = 'Expected event version $latestVersion, but found '
+          '$storedLatestVersion.';
+      throw StateError(message);
+    }
+
     await for (final event in events) {
       if (event == null) {
         continue;
